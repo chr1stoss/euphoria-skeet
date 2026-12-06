@@ -1,186 +1,179 @@
-## chr1stoss.lua
+# Euphoria for Skeet
 
-**SKEET by Raze** Multi Lua.
+**Euphoria** is a Lua script suite for Skeet by RazeClub. The project is split into two scripts so the main modules and additional visual modules can be loaded separately:
 
-Version **1.3.3.7**.
+- `euphoria.lua` — main script.
+- `euphoria_dlc.lua` — additional visual and utility modules.
 
----
+**Build date:** `07.12.2026`
 
-### Folder structure
-
-```text
-build-folder/
-├── README.md
-└── skeet/
-    ├── chr1stoss.lua               # script
-    ├── chr1stoss.lua.json          # script config
-    ├── native/
-    │   └── namechanger.dll         # required dll for name changer func
-    ├── preferences/
-    │   └── menu.cfg		    # cheat ui config (for better visual)
-    └── skeetles/                   # required icons for better visual & author info
-        ├── icon_ragebot.png
-        ├── icon_antiaim.png
-        ├── icon_crosshair.png
-        ├── icon_visuals.png
-        ├── icon_miscellaneous.png
-        ├── icon_network.png
-        ├── icon_author.png
-        ├── icon_roll.png
-        └── author_avatar.png
-```
+The scripts use controls provided by the native Skeet UI. The former custom GUI and its custom GUI API are no longer part of the project.
 
 ---
 
-### The `skeet/` folder lives at:
+## Contents
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Scripts and features](#scripts-and-features)
+- [Configuration: import and export](#configuration-import-and-export)
+- [Controls and UI notes](#controls-and-ui-notes)
+- [Troubleshooting](#troubleshooting)
+- [Package contents](#package-contents)
+
+---
+
+## Requirements
+
+- Windows x64.
+- Skeet by RazeClub with a compatible Lua loader and the public Skeet Lua API used by the scripts.
+- `namechanger.dll` for the NameChanger module. The DLL must be compatible with the 64-bit client and have its required Visual C++ runtime available.
+
+The scripts can be loaded without `namechanger.dll`, but NameChanger will not work until the DLL is found and initialized.
+
+## Installation
+
+1. Copy `euphoria.lua` and `euphoria_dlc.lua` into the Lua scripts directory used by your Skeet loader. With the standard directory layout used by previous builds, this is `%LOCALAPPDATA%\skeet\` (usually `C:\Users\<user>\AppData\Local\skeet\`).
+2. Create the `native` subfolder if it does not exist.
+3. Copy `namechanger.dll` into `%LOCALAPPDATA%\skeet\native\`.
+4. Launch CS2 through your usual Skeet loader.
+5. Open **PRESETS & LUA** in the native Skeet UI. Find `euphoria.lua` and `euphoria_dlc.lua` in the Lua scripts list, then enable the scripts you want to use. Load both for the complete feature set.
+
+Expected directory layout:
 
 ```text
 %LOCALAPPDATA%\skeet\
-
-i.e. `C:\Users\<user>\AppData\Local\skeet\`.
+├── euphoria.lua
+├── euphoria_dlc.lua
+└── native\
+    └── namechanger.dll
 ```
 
----
-
-### Installation
-
-1. Create `%LOCALAPPDATA%\skeet\` if it does not exist.
-2. Copy `chr1stoss.lua` into it.
-3. Create subfolder `native\` and place `namechanger.dll` inside.
-4. Create subfolder `skeetles\` and place all PNG icons inside.
-5. Create subfolder `preferences\` and place `menu.cfg` inside.
-6. Launch CS2 through the loader. `chr1stoss.lua` is picked up automatically.
-7. `chr1stoss.lua.json` is created next to the script on the first settings change.
-
-**Required minimum:** `chr1stoss.lua`. Without `native\namechanger.dll` the NameChanger section displays `DLL not found` and is inert. Without `skeetles\` the tab icons fall back to plain circles.
+If your loader uses a custom Lua directory, use that directory instead of the standard path above.
 
 ---
 
-### Requirements
+## Scripts and features
 
-| Item | Required | Notes                                                                         |
-|---|---|---|
-| `chr1stoss.lua` | yes | Main script                                                                   |
-| `native/namechanger.dll` | for NameChanger | x64, VC++ runtime                                                             |
-| `preferences/menu.cfg` | for better .lua and cheat visual sync | Generated, do not edit manually |
-| `skeetles/*.png` | recommended | 9 icons, any size (rendered at 512x512 / 256×256 / 128×128 depending on slot) |
-| `chr1stoss.lua.json` | auto | Generated, do not edit manually                                               |
-| Lua loader with `render`, `imgui`, `ffi`, `storage`, `entity`, `combat`, `cmd`, `engine`, `cvar`, `trace`, `client`, `ui`, `utils`, `events` APIs | yes | skeet loader                                                                  |
+### `euphoria.lua` — Main script
 
-`io`, `os`, `debug`, `package` are **not** used — the script runs under a sandboxed environment and resolves file paths via `kernel32` `GetCurrentDirectoryA` / `ExpandEnvironmentStringsA`.
-
----
-
-### Features
-
-| Tab | Contents |
+| Module | Description |
 |---|---|
-| **RAGEBOT** | Autowall (truth / visual), OSAA (On-Shot Anti-Aim): **local shot** and **from enemy shot** |
-| **ANTI AIM** | Per-state (stand / crouch / move / air): enable, at-target, yaw, pitch, spin, jitter. Unique for Air: only space on hold, space threshold, air-duck |
-| **CROSSHAIR** | Crosshair, DoubleTap Indicator |
-| **VISUALS** | Backtrack, Enemy Arrows, Player Trail, Menu Background, Watermark |
-| **MISCELLANEOUS** | Autobuy, Messages (Chat Spammer + TrashTalk), Name Changer |
-| **NETWORK** | HvH server list (filterable, `connect` on click) |
-| **AUTHOR** | Credits, socials (copy-to-clipboard), build info |
+| **Home** | Import and export the script configuration through the clipboard. |
+| **Anti-Aim Builder** | Per-state Anti-Aim setup for **Stand**, **Crouch**, **Move**, and **Air**. Includes Yaw/Pitch presets or custom values, additional Jitter/Spin settings, and randomized Yaw/Pitch flicks. |
+| **On-shot Anti-Aim** | Changes Anti-Aim on the tick of your own shot. |
+| **Defensive Anti-Aim** | Changes Anti-Aim when an opponent fires at your model. This is separate from On-shot Anti-Aim. |
+| **AutoWall** | Truth awall information with a visual square marker indicating penetrated or blocked targets. |
+| **HeadWear** | Local head accessory visual with Halo or Holy Cross selection, position, rotation, and color controls. |
+| **Menu Background** | Blur and particle effects displayed while the native Skeet UI is open. |
+| **NameChanger** | Custom nickname mode and nickname stealing, together with Clantag presets and animation settings. |
+| **TrashTalk** | Chat messages on kill/death with language, phrase selection, team-chat-only, and interval options. |
 
----
+#### Anti-Aim Builder
 
-### Controls
+Anti-Aim is configured through a builder with dynamic controls. Each of the four movement states can have its own Yaw and Pitch setup, including presets or custom values, plus additional Jitter and Spin behavior and random Yaw/Pitch flicks.
 
-| Action | Input |
+Air has two extra movement options:
+
+- **Only Space on hold** — the Air state is active only while Space is held, with a configurable threshold.
+- **Air-Duck** — holds the duck input (CTRL) while the Air state is active.
+
+#### NameChanger and Clantags
+
+NameChanger provides two nickname modes:
+
+- **Default** — use a custom nickname.
+- **Stealer** — select opponent nicknames automatically. **Certain** selects one nickname; **Few** rotates through a selected set and provides a swap-delay setting.
+
+Clantag configuration includes the `euphoria` script preset and flexible selection of all, specific, or multiple tags. The legacy tag controls retained in this build include:
+
+- Tag modes: **Custom**, **One**, and **Few**.
+- Tag wrappers: **Square** (`[]`), **Curly** (`{}`), **Angle** (`<>`), and **Equals** (`= =`).
+- Animations: **Typing**, **Jitter**, **Sliding**, and **Selector**. Typing supports cursor styles such as `|`, `/`, `\`, and `_`.
+- Tag position: **Before** or **After** the nickname.
+- Tag speed and swap delay controls where applicable.
+
+`namechanger.dll` is required for this module. Other Euphoria modules do not require the DLL.
+
+#### TrashTalk
+
+TrashTalk supports kill and death conditions, Russian and English phrases, selection of all/certain/several phrases, an optional team-chat-only mode, and an interval setting.
+
+### `euphoria_dlc.lua` — Additional modules
+
+| Module | Description |
 |---|---|
-| Open / close menu | managed by loader |
-| Collapse / expand menu | click bottom-left roll button |
-| Drag menu | drag toolbar area |
-| Change tab | click sidebar icon |
-| Scroll card content | mouse wheel over card |
+| **Home** | Import and export the DLC configuration through the clipboard. |
+| **Backtrack** | Visual history of enemy positions with Smooth/Model modes, custom colors, and information about the selected record. |
+| **Crosshair** | Custom visual crosshair with outline control, penetration detection, and color changes. Best used with the native CS2 crosshair disabled. |
+| **Local Trail** | Visual trail behind the local player with rainbow and fade effects. |
+| **Enemy Arrows** | On-screen/off-screen enemy indicators with neon glow, health-based coloring, and four styles. |
+| **DoubleTap Indicator** | Visualizes the native DoubleTap state. Supports Scope- and Screen-based positioning, with controls for type, size, offset, thickness, and color. Screen mode includes additional fine-tuning controls. |
+| **Watermark** | Displays FPS, velocity, network jitter, and Skeet session time. The watermark includes a `SESSION` label. |
+| **Autobuy** | Configures primary/secondary weapons, armor, utility, additional equipment (such as defuse kit and Zeus), purchase delay, and None-value selections. |
 
-**Text input fields** support:
-- `Backspace` / `Delete`
-- `← → Home End` cursor movement
-- `Shift + ←/→` selection
-- `Ctrl + A` select all
-- `Ctrl + C` copy (script-local buffer)
-- `Ctrl + V` paste (script-local buffer)
-
-**Clipboard**: in-game copy/paste works through an internal buffer. Copying *out* to the OS (e.g. Author → browser) works via the loader's `set_clipboard` if available, with a `win32` write fallback. Copying *from* the OS (browser → in-game) is **not supported** in this environment — the sandbox blocks `win32` clipboard reads (`GlobalSize` returns 0).
+The Watermark displays the Skeet work-session time rather than the current system clock. Its sections are fixed; the previous per-section visibility configuration is no longer available. The Map section has been removed.
 
 ---
 
-### NameChanger
+## Configuration: import and export
 
-**DLL search order** (first hit wins):
+Each script has its own **Import** and **Export** controls on its Home page. Configurations are transferred through the system clipboard as Base64-encoded JSON with a script-specific prefix.
 
-1. `storage.get("nc_dll_override")` — manual override via console
-2. `%LOCALAPPDATA%\skeet\native\namechanger.dll`
-3. `%APPDATA%\skeet\native\namechanger.dll`
-4. `%USERPROFILE%\AppData\Local\skeet\native\namechanger.dll`
-5. `<cwd>\native\namechanger.dll`
-6. `<exe_dir>\namechanger.dll`
-7. `native/namechanger.dll`, `namechanger.dll` (relative fallback)
+| Script | Clipboard prefix |
+|---|---|
+| `euphoria.lua` | `euphoria:` |
+| `euphoria_dlc.lua` | `euphoria.dlc:` |
 
-**Name Changer Types:**
-- **Default** — Custom nickname input field.
-- **Stealer** — Auto-parses nicknames of all valid players on the server. Includes two modes:
-  - **Certain** — Select one specific player's nickname from a dropdown.
-  - **Few** — Select multiple nicknames to rotate between, with a `Swap delay` slider.
+The exported clipboard text has the following structure:
 
----
+```text
+euphoria:<BASE64_ENCODED_JSON>
+euphoria.dlc:<BASE64_ENCODED_JSON>
+```
 
-### Clantag modes:
+Keep the prefix when sharing or importing a configuration. Use the configuration with the matching script; the prefixes distinguish the main script from the DLC.
 
-- **Custom** — single free-form text field
-- **One** — one preset + optional postfix (`.cc`, `.pub`, …)
-- **Few** — multi-select presets, each with its own postfix, plus `Swap delay` slider (rotates tags in order of appearance in `NC_TAG_PRESETS`, not random)
-
-**Shared modifiers (applied to every selected tag):**
-
-- **Tag Wrapper** — `Square []`, `Curly {}`, `Angle <>`, `Equals = =`
-- **Tag Animation** — `Typing` (with cursor `|`, `/`, `\`, `_`), `Jitter`, `Sliding`, `Selector`
-- **Tag Position** — `Before` nickname / `After` nickname
-- **Tag Speed** — animation speed
+**Important:** reloading a Lua script resets its settings to their default values. Export the configuration before reloading if you need to preserve the current setup, then import it again after the script has loaded.
 
 ---
 
-### Config
+## Controls and UI notes
 
-`chr1stoss.lua.json` is written automatically after any setting change (with 0 ms debounce, but suppressed while a slider / text input / picker is being dragged). It is a JSON object with a single root key `state`, containing every field from the `state` table.
-
-*Never edit this file while the script is running. Edits made outside the game are applied on next load.*
-
-*Delete the file to reset all settings to defaults.*
-
-Sparse arrays are forbidden by the loader's serializer. The script densifies all numeric tables before saving (`flush_state_if_changed`), and sanitizes `nc_tag_presets` on load as a safety net (`load_state`).
+- All script controls are displayed in the native Skeet UI; there is no separate Euphoria custom GUI.
+- Anti-Aim uses a dynamic Builder, so the controls shown depend on the selected state/component.
+- The public Skeet Lua API has a limit of **128 controls created through `ui.create`**. The project is split into two scripts to distribute the available controls across the main and DLC feature sets.
+- The former custom GUI API, custom navigation menu, icon pack, and `menu.cfg` synchronization file are not used by this build.
 
 ---
 
-### Troubleshooting
+## Troubleshooting
 
-| Symptom | Cause | Fix                                                                                                                                                                                |
+| Symptom | Possible cause | What to do |
 |---|---|---|
-| `NameChanger` shows `DLL not found` | DLL not in any search path | Place `namechanger.dll` in `%LOCALAPPDATA%\skeet\native\`, or set `nc_dll_override`                                                                                                |
-| `NameChanger` shows `DLL init failed` | DLL incompatible (32-bit on 64-bit, missing VC++ Redistributable, `nc_init()` returned error) | Rebuild / reinstall DLL                                                                                                                                                            |
-| `NameChanger` shows `FFI unavailable` | Loader does not expose `ffi` | Not fixable from script side                                                                                                                                                       |
-| Tabs show circles instead of icons | `skeetles\` missing, wrong filename, or non-PNG | Check folder + filenames exactly: `icon_ragebot.png`, `icon_antiaim.png`, `icon_crosshair.png`, `icon_visuals.png`, `icon_miscellaneous.png`, `icon_network.png`, `icon_author.png`, `icon_roll.png` |
-| `mixed or sparse arrays are not supported` at `storage.set` | Corrupted config with sparse numeric table | Delete `chr1stoss.lua.json` and reload                                                                                                                                             |
-| Author copy fails silently | Loader has no `set_clipboard` and `win32` blocked | URL is still shown in the panel; type it manually                                                                                                                                  |
-| Browser `Ctrl+V` into in-game field is empty | `win32` clipboard read is blocked by sandbox | Not supported — use **in-game** copy (`Ctrl+C`) then paste (`Ctrl+V`)                                                                                                              |
+| `NameChanger` shows `DLL not found` | The DLL is not in a recognized location. | Place `namechanger.dll` in `%LOCALAPPDATA%\skeet\native\`. |
+| `NameChanger` shows `DLL init failed` | The DLL is incompatible, a required runtime is missing, or initialization failed. | Use the matching x64 DLL and install its required Visual C++ runtime. |
+| `NameChanger` shows `FFI unavailable` | The loader does not expose the FFI functionality required by the DLL integration. | Check that the loader/API version supports the required FFI functionality. |
+| A script does not appear in the Lua list | The file is in the wrong directory or the loader has not refreshed its script list. | Check the configured Lua directory, verify the filename, then refresh/restart the loader. |
+| A script does not respond after editing/replacing it | The old script instance may still be loaded. | Open **PRESETS & LUA**, select the relevant `euphoria.lua` or `euphoria_dlc.lua` entry, and click **Reload script**. |
+| Settings return to defaults after reloading | This is the current configuration behavior. | Export the configuration before reload and import it again afterward. |
+| Import does not accept the copied text | The prefix may be missing, altered, or belong to the other script. | Copy the complete Export output, including `euphoria:` or `euphoria.dlc:`, and import it into the matching script. |
 
-Log output (if enabled) goes to the loader log file, not the CS2 console. Look for [chr1stoss] prefix.
-
----
-
-### Notes
-
-- OSAA (enemy) may run slowly because it is tracking `weapon_fire` against opponents and subsequent `bullet_impact` (heuristic). Full avoidance of damage is not guaranteed.
-- Anti-Aim suppresses all native anti-aim modifiers (settings.list("anti aim") filtered) and overrides `rotation`, `pitch mode`, `custom pitch` per tick. On release (`anti aim` disabled or player dead), all overrides are cleared.
-- Awall uses `combat.hitboxes` + `combat.damage` for the last tick only. Visual square position is smoothed with `1 - exp(-smooth * 20 * dt)`.
-- Watermark reads FPS from `client.frametime`, jitter from a rolling stddev of 30 samples, speed from `local_player.velocity` (2D magnitude), map from `client.map_name`, time from `kernel32.GetLocalTime`.
-- Menu scale follows `ui.get_menu_rect()`. If the game window is narrower than 680 px, the menu collapses automatically and the roll button is disabled until the window is wide enough.
-- Server list is a static array inside the script (`HVH_SERVERS`). `CONNECT` runs `console.exec("connect [ip:port]")`.
+If the NameChanger status remains at `Initializing…`, check the DLL path and compatibility first. Then reload the corresponding Euphoria script from **PRESETS & LUA**.
 
 ---
 
-### Version
+## Package contents
 
-Current build: `1.3.3.7`, channel `stable`, `2026-11-23`
+```text
+release/
+├── euphoria.lua       # Main script
+├── euphoria_dlc.lua   # Additional modules
+└── namechanger.dll    # Required only for NameChanger
+```
+
+No separate custom GUI assets, icon directory, `menu.cfg`, or automatically generated `.lua.json` configuration file is required by this build.
+
+---
+
+**Author:** chr1stoss
