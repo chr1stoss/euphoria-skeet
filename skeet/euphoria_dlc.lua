@@ -1,8 +1,8 @@
--- Euphoria DLC Native RazeClub Lua build.
--- Build: main-dlc-split-v1 (temporary UI registration diagnostics enabled)
--- Required Notice: Copyright 2026 chr1stoss (https://github.com/chr1stoss; https://t.me/chr1stoss)
--- Based on the upstream project under PolyForm Noncommercial License 1.0.0:
--- https://polyformproject.org/licenses/noncommercial/1.0.0
+-- euphoria DLC Lua build
+-- Build: main-dlc-split-v1 (clipboard config + quiet logging)
+-- Required Notice: Copyright 2026 chr1stoss (https://github.com/chr1stoss; https://t.me/chr1stxss)
+-- @author chr1stoss
+-- @version 1.3.3.7
 -- This modified build uses controls created by ui.create() and attached once to existing RazeClub groups. Conditional controls are shown/hidden with ui.set_visible(); no ImGui window or script-owned NL group is created.
 
 local SB = {} -- namespaced helpers; keeps the chunk below the LuaJIT local-register limit
@@ -15,61 +15,7 @@ local DLL_PATH   = "native/namechanger.dll"
 -- api.protect returns (ok, error, ...results), unlike Lua pcall.
 
 
-local DD_MAX_H = 280
-local dd_scroll = {}
-local dd_scroll_drag = nil
-
-local PICKER_SQ, PICKER_STRIPE, PICKER_GAP = 140, 14, 6
-local PICKER_Y_OFFSET = 8
-local picker_open = nil
 local picker_positions = {}
-local picker_data = {}
-
-local active_tab = 1
-local dragging_slider = nil
-local is_collapsed = false
-local current_w = 660
-
-local open_dropdown = nil
-local dd_rect = nil
-local dd_items = nil
-local dd_is_multi = false
-local dd_exclusive = nil
-
-local focused_text = nil
-local cursor_blink_t = 0
-local CURSOR_PERIOD = 1.0
-
-local anims = { checkboxes = {}, sliders = {},
-                slider_arrows = {}, slider_minus = {}, slider_plus = {},
-                roll_hover = 0, roll_disabled = 100 }
-local dd_anim_height = 0
-local closing_dd = nil
-
-local tab_icons = {nil, nil, nil, nil, nil, nil, nil}
-local icons_loaded = false
-
-local scroll = {
-    awall = 0, v_ragebot_osaa = 0,
-    aa_stand = 0, aa_crouch = 0, aa_move = 0, aa_air = 0,
-    v_ch = 0, v_misc_dt = 0,
-    v_bt = 0, v_ea = 0, v_trail = 0, v_misc_blur = 0, v_wm = 0,
-    autobuy = 0, v_misc_msgs = 0, namechanger = 0,
-    author = 0, build = 0,
-}
-local last_max_scroll = {
-    awall = 0, v_ragebot_osaa = 0,
-    aa_stand = 0, aa_crouch = 0, aa_move = 0, aa_air = 0,
-    v_ch = 0, v_misc_dt = 0,
-    v_bt = 0, v_ea = 0, v_trail = 0, v_misc_blur = 0, v_wm = 0,
-    autobuy = 0, v_misc_msgs = 0, namechanger = 0,
-    author = 0, build = 0,
-}
-local dragging_scrollbar = nil
-local scroll_drag_off    = {}
-
--- active scrollable clip (used by is_hover to suppress clicks outside visible area)
-local _clip = nil
 
 local state = {
     aa_active_profile = 1,
@@ -97,6 +43,7 @@ local state = {
     nc_tag_on = false, nc_tag = "velocity",
     nc_tag_source = 4,
     nc_tag_single = 1,
+    nc_tag_presets = {},
     nc_tag_wrap_enabled = false,
     nc_tag_anim_enabled = false,
     nc_tag_wrap = 1,
@@ -261,8 +208,6 @@ local state = {
     osaa_enemy_enabled = false,
     osaa_enemy_offset = 0,
     osaa_enemy_pitch = 1, osaa_enemy_pitch_custom = 0,
-
-    user_collapsed = false,
 }
 
 -- Fresh session defaults: never hydrate controls from the cheat's saved menu state.
@@ -316,44 +261,14 @@ for i = 1, #NC_TAG_PRESETS do
 end
 state.nc_pfx_single = 1
 
-local author_btn_hov    = {}
 
-SB.lerp_col = function(c1, c2, t)
-    if t < 0 then t = 0 end
-    if t > 1 then t = 1 end
-    return {
-        math.floor(c1[1] + (c2[1] - c1[1]) * t + 0.5),
-        math.floor(c1[2] + (c2[2] - c1[2]) * t + 0.5),
-        math.floor(c1[3] + (c2[3] - c1[3]) * t + 0.5),
-        math.floor((c1[4] or 255) + ((c2[4] or 255) - (c1[4] or 255)) * t + 0.5),
-    }
-end
 
-local url_show = nil
 
 -- Config snapshots live inside a native text control in the cheat's regular config.
 -- No script storage API or direct filesystem persistence is used.
 
-local AUTHOR_INFO = {
-    nick    = "euphoria",
-    tagline = "Euphoria  Skeet Multi",
-    socials = {
-        {key = "Discord",    url = "https://discord.com/users/chr1stxss"},
-        {key = "Telegram",   url = "https://t.me/chr1stxss"},
-        {key = "TG Channel", url = "https://t.me/chr1stoss_hub"},
-        {key = "GitHub",     url = "https://github.com/chr1stoss"},
-        {key = "YouTube",    url = "https://youtube.com/@chr1stxss"},
-    },
-}
 
-local BUILD_INFO = {
-    version  = "1.3.3.7",
-    channel  = "stable",
-    date     = "2026-11-23",
-    filename = "euphoria.lua",
-}
 
-local author_avatar_tex = nil
 
 -- Settings are restored through native controls and the ordinary cheat config.
 -- No script-side persistence API or direct filesystem writes are used.
@@ -368,8 +283,6 @@ do
     state.osaa_enemy_pitch_custom = math.max(-89, math.min(89, tonumber(state.osaa_enemy_pitch_custom) or 0))
 end
 
-is_collapsed = state.user_collapsed
-current_w    = is_collapsed and 75 or 660
 
 -- Settings are persisted by the native controls attached to the cheat menu.
 -- No script storage, sidecar JSON, or per-frame serialized snapshot is used.
@@ -1511,17 +1424,6 @@ do
                         cat = real_cat, name = real_name,
                         type = type_name, writable = f.writable,
                     }
-                    client.log_level("info", "[Euphoria AA] AA-Rotation descriptor: ",
-                        real_cat, "/", real_name,
-                        " type=", type_name,
-                        " writable=", tostring(f.writable),
-                        " bindable=", tostring(f.bindable))
-                elseif is_aa_cat and (nc:find("yaw", 1, true) or nc:find("rotation", 1, true)) then
-                    client.log_level("info", "[Euphoria AA] native descriptor: ",
-                        real_cat, "/", real_name,
-                        " type=", type_name,
-                        " writable=", tostring(f.writable),
-                        " bindable=", tostring(f.bindable))
                 end
 
                 if is_aa_cat and not seen[key] then
@@ -1551,14 +1453,6 @@ do
                 end
             end
         end
-    elseif not ok then
-        client.log_level("warning", "[Euphoria AA] settings.list() failed while locating AA-Rotation: ", tostring(err))
-    end
-
-    if not AA_ROTATION_FIELD then
-        client.log_level("warning", "[Euphoria AA] AA-Rotation was not exposed by settings.list(); rotation reset is unavailable.")
-    elseif AA_ROTATION_FIELD.writable ~= true then
-        client.log_level("warning", "[Euphoria AA] AA-Rotation is exposed but not writable; the script will not try to change it.")
     end
 end
 
@@ -1645,10 +1539,6 @@ SB.aa_reset_native_rotation = function()
     end)
     if not set_ok or set_result == false then
         if aa_rt.native_rotation_reset_attempts <= 1 then
-            client.log_level("warning", "[Euphoria AA] AA-Rotation reset failed: ",
-                tostring(field.cat), "/", tostring(field.name),
-                " writable=", tostring(field.writable),
-                " set=", tostring(set_err))
         end
         return false
     end
@@ -1659,10 +1549,6 @@ SB.aa_reset_native_rotation = function()
     if not read_ok or tonumber(current) ~= 0 then
         -- A temporary settings.override may be reflected by get() until the
         -- next command tick. A successful set() is still considered applied.
-        if aa_rt.native_rotation_reset_attempts <= 1 then
-            client.log_level("info", "[Euphoria AA] AA-Rotation set to 0; readback=",
-                tostring(current), " read=", tostring(read_err))
-        end
     end
     return true
 end
@@ -3522,125 +3408,8 @@ events.on("paint", function()
 end)
 
 -- UI HELPERS
-SB.is_hover = function(m, x, y, w, h)
-    if _clip then
-        if m.x < _clip.x or m.x > _clip.x + _clip.w
-           or m.y < _clip.y or m.y > _clip.y + _clip.h then
-            return false
-        end
-    end
-    return m.x >= x and m.x <= x + w and m.y >= y and m.y <= y + h
-end
-SB.animate = function(c, t, s, dt) return c + (t - c) * (1 - math.exp(-s * dt)) end
 
 local DEAD_MOUSE = {x = -9999, y = -9999, down = false, clicked = false, wheel = 0}
-
--- Keyboard capture
-local key_fn = (client and type(client.key_down) == "function") and client.key_down or nil
-local VK = {
-    SPACE = 0x20, BACKSPACE = 0x08, ENTER = 0x0D, SHIFT = 0x10,
-    CONTROL = 0x11, LCONTROL = 0xA2, RCONTROL = 0xA3, LSHIFT = 0xA0,
-    RSHIFT = 0xA1, CAPSLOCK = 0x14, END = 0x23, HOME = 0x24,
-    LEFT = 0x25, UP = 0x26, RIGHT = 0x27, DOWN = 0x28,
-    DELETE = 0x2E, A = 0x41, C = 0x43, V = 0x56,
-}
-SB.char_to_vk = function(c)
-    if c == " " then return VK.SPACE end
-    local b = c:lower():byte()
-    if b >= 97 and b <= 122 then return 0x41 + (b - 97) end
-    if b >= 48 and b <= 57 then return 0x30 + (b - 48) end
-    return nil
-end
-local keys_prev = {}
-SB.just_pressed = function(name, detector)
-    local now = detector()
-    if now and not keys_prev[name] then keys_prev[name] = true; return true end
-    if not now then keys_prev[name] = nil end
-    return false
-end
-SB.is_key_down = function(vk)
-    if not key_fn then return false end
-    local ok, _, res = api.protect(function() return key_fn(vk) end)
-    if ok then
-        if res == true then return true end
-        if type(res) == "number" and res > 0 then return true end
-    end
-    if input and type(input.is_key_down) == "function" then
-        local ok2, _, res2 = api.protect(function() return input.is_key_down(vk) end)
-        if ok2 and res2 then return true end
-    end
-    return false
-end
-
-SB.is_ctrl_down = function()
-    return SB.is_key_down(VK.CONTROL)
-        or SB.is_key_down(VK.LCONTROL)
-        or SB.is_key_down(VK.RCONTROL)
-end
-
-SB.is_shift_down = function()
-    return SB.is_key_down(VK.SHIFT)
-        or SB.is_key_down(VK.LSHIFT)
-        or SB.is_key_down(VK.RSHIFT)
-end
-
--- Text input internal state
-local TI = {}  -- TI[key] = { cursor, sel_start, sel_end, held = {name -> {t0, t_last}} }
-
-SB.ti_get = function(key)
-    if not TI[key] then
-        local cur = state[key] and #state[key] or 0
-        TI[key] = {
-            cursor = cur,
-            sel_start = nil, sel_end = nil,
-            held = {},
-            drag_start = nil, drag_mx = 0,
-            drag_moved = false, dragging = false,
-        }
-    end
-    return TI[key]
-end
-
--- single press / auto-repeat gate.
--- returns true only on first press or after 350ms then every 40ms
-SB.ti_press = function(key, name, is_down, now, no_repeat)
-    local s = SB.ti_get(key)
-    local h = s.held[name]
-    if is_down then
-        if not h then
-            s.held[name] = { t0 = now, t_last = now }
-            return true
-        elseif not no_repeat then
-            if now - h.t0 > 0.5 and now - h.t_last > 0.04 then
-                h.t_last = now
-                return true
-            end
-        end
-        return false
-    else
-        if h then s.held[name] = nil end
-        return false
-    end
-end
-
--- measure a substring safely
-SB.measure_w = function(str)
-    if not str or str == "" then return 0 end
-    local w = render.measure_text(str)
-    return type(w) == "number" and w or 0
-end
-
--- which cursor index corresponds to local x within text
-SB.cursor_at_x = function(s, local_x)
-    if local_x <= 0 then return 0 end
-    local best = 0
-    for i = 0, #s do
-        local pw = SB.measure_w(s:sub(1, i))
-        if pw > local_x then return math.max(0, i - 1) end
-        best = i
-    end
-    return best
-end
 
 -- Native RazeClub UI adapter ---------------------------------------------------
 -- Every setting is registered as a native control and attached to a native tab
@@ -3725,19 +3494,7 @@ end
 
 -- Temporary registration diagnostics. This observes registration and reuse;
 -- it does not change control creation, attachment, visibility or gameplay.
-NATIVE_API.diag_log = function(level, message)
-    local diagnostics = NATIVE_API.ui and NATIVE_API.ui.diagnostics
-    if not diagnostics or diagnostics.enabled ~= true then return end
-    if client and type(client.log_level) == "function" then
-        api.protect(function()
-            client.log_level(level or "info", "[Euphoria UI] " .. tostring(message))
-        end)
-    elseif client and type(client.log) == "function" then
-        api.protect(function()
-            client.log("[Euphoria UI] " .. tostring(message))
-        end)
-    end
-end
+NATIVE_API.diag_log = function() end
 
 NATIVE_API.diag_feature_name = function()
     if state.euphoria_dlc_hub_enabled ~= true then return "DLC hub disabled" end
@@ -3747,70 +3504,8 @@ NATIVE_API.diag_feature_name = function()
     return tostring(labels[index] or ("Feature " .. tostring(index)))
 end
 
-NATIVE_API.diag_log_created = function(kind, key, label, ctrl)
-    local diagnostics = NATIVE_API.ui.diagnostics
-    if not diagnostics or diagnostics.enabled ~= true then return end
-    NATIVE_API.diag_log("info", string.format(
-        "CREATE #%d/128 | type=%s | feature=%s | group=%s/%s | key=%s | label=%q | id=%s",
-        tonumber(NATIVE_API.ui.control_count) or 0,
-        tostring(kind), NATIVE_API.diag_feature_name(), tostring(ctrl.target_tab or "?"),
-        tostring(ctrl.target_group or "?"), tostring(key), tostring(label or ""), tostring(ctrl.id)
-    ))
-end
-
-NATIVE_API.diag_log_summary = function()
-    local diagnostics = NATIVE_API.ui.diagnostics
-    if not diagnostics or diagnostics.enabled ~= true then return end
-
-    local total = tonumber(NATIVE_API.ui.control_count) or 0
-    local feature = NATIVE_API.diag_feature_name()
-    local failures = tonumber(diagnostics.create_failures) or 0
-    local blocked = tonumber(diagnostics.limit_blocked) or 0
-    if diagnostics.last_report_total == total
-        and diagnostics.last_report_feature == feature
-        and diagnostics.last_report_failures == failures
-        and diagnostics.last_report_limit_blocked == blocked then
-        return
-    end
-
-    local visible, hidden, unknown = 0, 0, 0
-    local attached, unattached = 0, 0
-    local by_type, by_group = {}, {}
-    for _, ctrl in pairs(NATIVE_API.ui.controls) do
-        local kind = tostring(ctrl.kind or "unknown")
-        by_type[kind] = (by_type[kind] or 0) + 1
-        local group_name = tostring(ctrl.target_tab or "?") .. "/" .. tostring(ctrl.target_group or "?")
-        by_group[group_name] = (by_group[group_name] or 0) + 1
-        if ctrl.attached_target then attached = attached + 1 else unattached = unattached + 1 end
-        if ctrl.visible == true then visible = visible + 1
-        elseif ctrl.visible == false then hidden = hidden + 1
-        else unknown = unknown + 1 end
-    end
-
-    local function format_counts(counts)
-        local keys = {}
-        for key in pairs(counts) do keys[#keys + 1] = key end
-        table.sort(keys)
-        local parts = {}
-        for _, key in ipairs(keys) do
-            parts[#parts + 1] = key .. "=" .. tostring(counts[key])
-        end
-        return #parts > 0 and table.concat(parts, ", ") or "none"
-    end
-
-    local previous_total = tonumber(diagnostics.last_report_total) or 0
-    NATIVE_API.diag_log("info", string.format(
-        "SUMMARY | feature=%s | registered=%d/128 | new_since_last=%d | visible=%d | hidden=%d | visibility_unknown=%d | attached=%d | unattached=%d | create_attempts=%d | create_failures=%d | limit_blocked_unique=%d | types=[%s] | groups=[%s]",
-        feature, total, math.max(0, total - previous_total), visible, hidden, unknown,
-        attached, unattached, tonumber(diagnostics.create_attempts) or 0, failures, blocked,
-        format_counts(by_type), format_counts(by_group)
-    ))
-
-    diagnostics.last_report_total = total
-    diagnostics.last_report_feature = feature
-    diagnostics.last_report_failures = failures
-    diagnostics.last_report_limit_blocked = blocked
-end
+NATIVE_API.diag_log_created = function() end
+NATIVE_API.diag_log_summary = function() end
 
 NATIVE_API.manage_control_visibility = function(key, visible)
     key = tostring(key)
@@ -4230,25 +3925,6 @@ NATIVE_API.button = function(key, label, callback)
     NATIVE_API.ensure_control("button", key, label, false, nil, nil, callback)
 end
 
-NATIVE_API.multi_encode = function(values, item_count)
-    local out = {}
-    for i = 1, item_count do
-        if values[i] == true then out[#out + 1] = tostring(i) end
-    end
-    return table.concat(out, ",")
-end
-
-NATIVE_API.multi_decode = function(input, item_count)
-    local out = {}
-    for i = 1, item_count do out[i] = false end
-    -- Native text controls are ASCII-only while typing; numeric indices avoid
-    -- issues with localized labels and large/dynamic option lists.
-    for token in tostring(input or ""):gmatch("%d+") do
-        local index = tonumber(token)
-        if index and index >= 1 and index <= item_count then out[index] = true end
-    end
-    return out
-end
 
 NATIVE_API.multicombo = function(key, label, items, exclusive_index)
     if not NATIVE_API.mode then return end
@@ -4787,15 +4463,6 @@ SB.config_schema = function(keys)
     return tostring(hash)
 end
 
-SB.config_snapshot = function()
-    local keys = SB.config_key_list()
-    local values = {}
-    for i, key in ipairs(keys) do
-        values[i] = NATIVE_API.copy_value(state[key])
-    end
-    return values, SB.config_schema(keys)
-end
-
 SB.config_prefix = "euphoria.dlc:"
 SB.config_export = function()
     local keys = SB.config_key_list()
@@ -4945,14 +4612,7 @@ SB.config_import = function(encoded)
     return count
 end
 -- Clipboard-only Home actions. Each script accepts and exports only its own prefix.
-SB.log = function(level, message)
-    local line = (EUPHORIA_CONFIG_SCOPE == "dlc" and "[Euphoria DLC] " or "[Euphoria] ") .. tostring(message)
-    if level == "error" and client and type(client.log_level) == "function" then
-        api.protect(function() client.log_level("error", line) end)
-    elseif client and type(client.log) == "function" then
-        api.protect(function() client.log(line) end)
-    end
-end
+SB.log = function() end
 
 SB.begin_import = function()
     local read_ok, read_err, encoded = api.protect(function() return SB.clipboard_get() end)
@@ -4990,31 +4650,6 @@ SB.begin_export = function()
     end
 end
 
-NATIVE_API.reserve_aa_profile_children = function(profile)
-    if NATIVE_API.ui.aa_children_reserved then return end
-    local function reserve(kind, suffix, label, default, min_or_options, maximum)
-        NATIVE_API.ensure_control(kind, "aa_slot_" .. suffix, label, default,
-            min_or_options, maximum, nil, true)
-    end
-
-    -- Conditional controls are pre-created in their semantic order, attached
-    -- once, and kept hidden until the corresponding parent / mode is enabled.
-    reserve("slider", "yaw_custom", "Yaw angle", state[profile .. "_yaw_custom"] or 0, -180, 180)
-    reserve("slider", "pitch_custom", "Pitch angle", state[profile .. "_pitch_custom"] or 0, -89, 89)
-    reserve("combo", "aa_types", "AA type", state[profile .. "_aa_types"] or 1, {"Spin", "Jitter"})
-    reserve("combo", "spin_dir", "Around", state[profile .. "_spin_dir"] or 1, {"Left", "Right"})
-    reserve("slider", "spin_speed", "Speed", state[profile .. "_spin_speed"] or 30, 0, 180)
-    reserve("combo", "jitter_mode", "Mode", state[profile .. "_jitter_mode"] or 1,
-        {"Center", "Offset", "Random", "Three Way"})
-    reserve("slider", "jitter_degree", "Degree", state[profile .. "_jitter_degree"] or 30, 1, 90)
-    reserve("slider", "jitter_speed", "Speed", state[profile .. "_jitter_speed"] or 0.1, 0.05, 1.0)
-    reserve("checkbox", "flick_yaw_enabled", "Flick Yaw", state[profile .. "_flick_yaw_enabled"] == true)
-    reserve("slider", "flick_yaw_delay", "Yaw Flick Delay", state[profile .. "_flick_yaw_delay"] or 1.0, 0.5, 10.0)
-    reserve("checkbox", "flick_pitch_enabled", "Flick Pitch", state[profile .. "_flick_pitch_enabled"] == true)
-    reserve("slider", "flick_pitch_delay", "Pitch Flick Delay", state[profile .. "_flick_pitch_delay"] or 1.0, 0.5, 10.0)
-
-    NATIVE_API.ui.aa_children_reserved = true
-end
 
 NATIVE_API.panel_callbacks = {
     namechanger = function(m,x,y,w,dt) NATIVE_API.panels.namechanger(m,x,y,w,dt,false) end,
@@ -5633,12 +5268,6 @@ NATIVE_API.panels.namechanger = function(m, x, y, cw, dt, jc)
     return cy
 end
 
-local AA_STATE_LABELS = {
-    aa_stand  = "Anti-Aim  Standing",
-    aa_crouch = "Anti-Aim  Crouch",
-    aa_move   = "Anti-Aim  Move",
-    aa_air    = "Anti-Aim  Air",
-}
 
 NATIVE_API.panels.aa_state = function(m, x, y, cw, dt, jc, sk)
     -- One physical/native widget set is shared by Standing, Crouch, Move and Air.
@@ -6306,154 +5935,7 @@ NATIVE_API.panels.messages = function(m, x, y, cw, dt, jc)
     return cy
 end
 
--- Author
-NATIVE_API.panels.author = function(m, x, y, cw, dt)
-    if NATIVE_API.mode then
-        NATIVE_API.button("author_copy_all", "Copy all project links", function()
-            local lines = {}
-            for _, social in ipairs(AUTHOR_INFO.socials) do
-                local target = social.url or social.val or ""
-                lines[#lines + 1] = tostring(social.key) .. ": " .. tostring(target)
-            end
-            local target = table.concat(lines, "\n")
-            SB.clipboard_set(target)
-        end)
-        return y + 20
-    end
-    local now = client.time()
-    local cy  = y
-    local N_FILL, N_STROKE, N_TEXT = {20,20,20,255}, {44,44,44,255}, {220,220,220,255}
-    local N_HINT                   = {120,120,120,255}
-    local H_FILL, H_STROKE, H_TEXT = {34,34,34,255}, {95,95,95,255}, {255,255,255,255}
-    local H_HINT                   = {210,210,210,255}
-    local F_FILL, F_STROKE, F_TEXT = {44,44,44,255}, {170,170,170,255}, {255,255,255,255}
-    local F_HINT                   = {240,240,240,255}
-    local function draw_arrow(ax, ay, col)
-        render.line(ax,     ay,     ax + 7, ay,     col)
-        render.line(ax + 4, ay - 3, ax + 7, ay,     col)
-        render.line(ax + 4, ay + 3, ax + 7, ay,     col)
-    end
-    local av_r  = 32
-    local av_cx = x + cw * 0.5
-    local av_cy = cy + av_r + 6
-    if author_avatar_tex then
-        render.texture(author_avatar_tex, av_cx - av_r, av_cy - av_r,
-            av_r*2, av_r*2, {255,255,255,255}, av_r)
-    else
-        render.circle(av_cx, av_cy, av_r + 3, {20,20,20,255}, true)
-        render.circle(av_cx, av_cy, av_r + 3, {56,56,56,255}, false, 1)
-        render.circle(av_cx, av_cy, av_r,     {26,26,26,255}, true)
-        local initial = (AUTHOR_INFO.nick:sub(1,1)):upper()
-        local iw = render.measure_text(initial)
-        render.text(av_cx - iw/2,     av_cy - 6, initial, {230,230,230,255})
-        render.text(av_cx - iw/2 + 1, av_cy - 6, initial, {230,230,230,255})
-    end
-    cy = av_cy + av_r + 12
-    local nick = AUTHOR_INFO.nick
-    local nw = render.measure_text(nick)
-    render.text(x + cw/2 - nw/2,     cy, nick, {255,255,255,255})
-    render.text(x + cw/2 - nw/2 + 1, cy, nick, {255,255,255,255})
-    cy = cy + 20
-    local tw = render.measure_text(AUTHOR_INFO.tagline)
-    render.text(x + cw/2 - tw/2, cy, AUTHOR_INFO.tagline, {150,150,150,255})
-    cy = cy + 22
-    render.rect(x + 18, cy, cw - 36, 1, {42,42,42,255}, true)
-    cy = cy + 12
-    local btn_h, btn_gp = 32, 6
-    for i, s in ipairs(AUTHOR_INFO.socials) do
-        local by   = cy
-        local bx   = x + 14
-        local bw   = cw - 28
-        local bhov = SB.is_hover(m, bx, by, bw, btn_h)
-        local cur = author_btn_hov[i] or 0
-        cur = SB.animate(cur, bhov and 1 or 0, 14, dt)
-        author_btn_hov[i] = cur
-        local flash_alpha = 0
-        if url_show and url_show.name == s.key then
-            local flash_t = now - url_show.t
-            if flash_t >= 0 and flash_t < 0.8 then
-                flash_alpha = (1 - flash_t / 0.8) ^ 1.8
-            end
-        end
-        local bg     = SB.lerp_col(SB.lerp_col(N_FILL,   H_FILL,   cur), F_FILL,   flash_alpha)
-        local br     = SB.lerp_col(SB.lerp_col(N_STROKE, H_STROKE, cur), F_STROKE, flash_alpha)
-        local name_c = SB.lerp_col(SB.lerp_col(N_TEXT,   H_TEXT,   cur), F_TEXT,   flash_alpha)
-        local hint_c = SB.lerp_col(SB.lerp_col(N_HINT,   H_HINT,   cur), F_HINT,   flash_alpha)
-        render.rect(bx, by, bw, btn_h, bg, true)
-        render.rect(bx, by, bw, btn_h, br, false)
-        local accent_k = math.max(cur, flash_alpha)
-        if accent_k > 0.02 then
-            local g = math.floor(150 + 50 * flash_alpha)
-            render.rect(bx, by + 6, 2, btn_h - 12, {g, g, g, math.floor(255 * accent_k)}, true)
-        end
-        render.text(bx + 16, by + btn_h/2 - 6, s.key, name_c)
-        local open_txt = "SHOW"
-        local otw      = render.measure_text(open_txt)
-        local arrow_x  = bx + bw - 20
-        render.text(arrow_x - 8 - otw, by + btn_h/2 - 6, open_txt, hint_c)
-        draw_arrow(arrow_x, by + btn_h/2, hint_c)
-        if bhov and m.clicked and ((now - (url_show and url_show.t or 0)) > 0.35) then
-            local target  = s.url or s.val or ""
-            local copied = SB.clipboard_set(target) == true
-            url_show = { url = target, t = now, name = s.key, copied = copied, how = copied and "clipboard" or "unavailable" }
-            m.clicked = false
-        end
-        cy = cy + btn_h + btn_gp
-    end
-    if url_show and (now - url_show.t) < 3 then
-        local age   = now - url_show.t
-        local alpha = math.min(1, age / 0.12) * math.min(1, (3 - age) / 0.4)
-        local a = math.floor(255 * alpha)
-        if a > 3 then
-            local py = cy + 8
-            local ph = 64
-            local ok = url_show.copied
-            render.rect(x + 14, py, cw - 28, ph, {24,24,24,a}, true)
-            render.rect(x + 14, py, cw - 28, ph, {100,100,100,a}, false)
-            render.text(x + 22, py + 8, ok and "URL copied to clipboard:" or "Clipboard unavailable:", {220,220,220,a})
-            render.text(x + 22, py + 26, ok and "Paste it where you need it" or "Check clipboard permissions", {160,160,160, math.floor(a * 0.85)})
-            render.text(x + 22, py + 44, url_show.url, {240,240,240,a})
-            cy = py + ph + 6
-        end
-    end
-    return cy + 4
-end
 
--- Build
-SB.content_build = function(m, x, y, cw, dt)
-    local cy = y
-    local vh = 80
-    render.rect(x + 14, cy, cw - 28, vh, {16,16,16,255}, true)
-    render.rect(x + 14, cy, cw - 28, vh, {48,48,48,255}, false)
-    local vt = "v" .. BUILD_INFO.version
-    render.text(x + 28,     cy + 16, vt, {255,255,255,255})
-    render.text(x + 28 + 1, cy + 16, vt, {255,255,255,255})
-    local chw = render.measure_text(BUILD_INFO.channel) + 14
-    local chx = x + cw - 28 - chw
-    local chy = cy + 16
-    render.rect(chx, chy, chw, 16, {26,26,26,255}, true)
-    render.rect(chx, chy, chw, 16, {62,62,62,255}, false)
-    render.text(chx + 7, chy + 2, BUILD_INFO.channel, {210,210,210,255})
-    render.text(x + 28, cy + 42, "Last update: " .. BUILD_INFO.date, {150,150,150,255})
-    render.text(x + 28, cy + 58, "File: " .. BUILD_INFO.filename,    {110,110,110,255})
-    cy = cy + vh + 14
-    local row_h = 26
-    local rows = {
-        {"Author",  AUTHOR_INFO.nick}, {"Build",   BUILD_INFO.version},
-        {"Updated", BUILD_INFO.date}, {"Channel", BUILD_INFO.channel},
-    }
-    for i, r in ipairs(rows) do
-        local rh = cy + (i - 1) * row_h
-        render.text(x + 20, rh + 7, r[1], {140,140,140,255})
-        local vw2 = render.measure_text(r[2])
-        render.text(x + cw - 20 - vw2, rh + 7, r[2], {220,220,220,255})
-        if i < #rows then
-            render.rect(x + 20, rh + row_h - 1, cw - 40, 1, {36,36,36,255}, true)
-        end
-    end
-    cy = cy + #rows * row_h
-    return cy + 4
-end
 
 -- EUPHORIA HUB: shared native entry point in ANTI-AIM / Fake lag.
 -- The old gameplay state keys remain unchanged; only the UI routing is replaced.
@@ -6581,10 +6063,6 @@ NATIVE_API.scan_native_controls = function(dt)
         if draw then draw(NATIVE_API.fake_mouse, -100000, -100000, 520, dt) end
     end
     NATIVE_API.hub_scan_end()
-    if (NATIVE_API.ui.control_count or 0) >= 128 and not NATIVE_API.ui.hub_limit_logged then
-        NATIVE_API.ui.hub_limit_logged = true
-        client.log_level("warning", "Euphoria Native selector reached the 128 ui.create control limit. Hidden controls still consume slots; ui.set_visible does not destroy controls.")
-    end
 end
 
 -- NATIVE MENU INITIALIZATION / SYNC -------------------------------------------
