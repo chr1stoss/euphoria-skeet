@@ -5,7 +5,7 @@
 - `euphoria.lua` — основной скрипт.
 - `euphoria_dlc.lua` — дополнительные визуальные и вспомогательные модули.
 
-**Дата сборки:** `13.12.2026`
+**Дата сборки:** `24.12.2026`
 
 Скрипты используют контролы, встроенные в нативный UI Skeet. Прежнее отдельное GUI и его Custom GUI API больше не используются.
 
@@ -43,9 +43,13 @@
 %LOCALAPPDATA%\skeet\
 ├── euphoria.lua
 ├── euphoria_dlc.lua
+├── euphoria_cfg\
+│   ├── euphoria.txt
+│   └── euphoria.dlc.txt
 ├── native\
 │   ├── latency.dll
-│   └── namechanger.dll
+│   ├── namechanger.dll
+│   └── penetration.dll
 └── sounds\
     └── euphoria_sfx.mp3
 ```
@@ -154,9 +158,9 @@ euphoria.dlc:<BASE64_ENCODED_JSON>
 
 | Симптом                                                            | Возможная причина | Решение                                                                                                      |
 |--------------------------------------------------------------------|---|--------------------------------------------------------------------------------------------------------------|
-| `NameChanger`/`Latency` показывает `DLL not found`     | DLL не найдена в доступном расположении. | Помести `namechanger.dll`/`latency.dll` в `%LOCALAPPDATA%\skeet\native\`.                   |
-| `NameChanger`/`Latency` показывает `DLL init failed` | DLL несовместима, отсутствует нужный Runtime или инициализация завершилась ошибкой. | Используй подходящую x64 DLL и установи необходимый Visual C++ Runtime.                                      |
-| `NameChanger`/`Latency` показывает `FFI unavailable` | Лоадер не предоставляет FFI, необходимый для интеграции DLL. | Проверь поддержку нужной FFI-функциональности в версии лоадера/API.                                          |
+| `NameChanger`/`Latency`/`Crosshair` показывает `DLL not found`     | DLL не найдена в доступном расположении. | Помести `namechanger.dll`/`latency.dll`/`penetration.dll` в `%LOCALAPPDATA%\skeet\native\`.                   |
+| `NameChanger`/`Latency`/`Crosshair` показывает `DLL init failed` | DLL несовместима, отсутствует нужный Runtime или инициализация завершилась ошибкой. | Используй подходящую x64 DLL и установи необходимый Visual C++ Runtime.                                      |
+| `NameChanger`/`Latency`/`Crosshair` показывает `FFI unavailable` | Лоадер не предоставляет FFI, необходимый для интеграции DLL. | Проверь поддержку нужной FFI-функциональности в версии лоадера/API.                                          |
 | Скрипт не отображается в списке Lua                                | Файл находится не в той папке или список скриптов не обновился. | Проверь настроенную папку Lua, имя файла, затем обнови/перезапусти лоадер.                                   |
 | После замены файла скрипт не реагирует на изменения                | Может оставаться загруженным предыдущий экземпляр. | Открой **PRESETS & LUA**, выбери нужный `euphoria.lua` или `euphoria_dlc.lua` и нажми **Reload script**.     |
 | После перезагрузки настройки вернулись к стандартным               | Так работает текущая система конфигурации. | Экспортируй конфиг перед перезагрузкой и импортируй его после.                                               |
@@ -171,9 +175,13 @@ build/
 ├── skeet/
 │   ├── euphoria.lua
 │   ├── euphoria_dlc.lua
+│   ├── euphoria_cfg\
+│   │   ├── euphoria.txt
+│   │   └── euphoria.dlc.txt
 │   ├── native\
 │   │   ├── latency.dll
 │   │   ├── namechanger.dll
+│   │   ├── penetration.dll
 │   │   └── virustotal.txt
 │   └── sounds\
 │       └── euphoria_sfx.mp3

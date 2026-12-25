@@ -2525,7 +2525,7 @@ events.on("paint", function()
         api.protect(function() renderer.indicator(156, 199, 40, custom_indicator_alpha, "OSAA") end)
     end
     if state.osaa_enemy_enabled == true then
-        api.protect(function() renderer.indicator(156, 199, 40, custom_indicator_alpha, "DA") end)
+        api.protect(function() renderer.indicator(156, 199, 40, custom_indicator_alpha, "DAA") end)
     end
 end)
 

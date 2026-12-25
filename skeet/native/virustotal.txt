@@ -1,2 +1,3 @@
 namechanger.dll: https://www.virustotal.com/gui/file/6f3abbfc67fe583f1114fe5c8fd2d505d8055a1d602d453a27e981a94eae3e1b
-latency.dll: https://www.virustotal.com/gui/file/e2568d91e20f88d41f72fb9f60362bbe4916fe76798d2cbd25591da00d0e8c7d
+latency.dll: https://www.virustotal.com/gui/file-analysis/MDZjYWUzMTNjNzJhYzNiNjcyYmVlZGYyYzUxODExODY6MTc5ODA4NjYwMQ==
+penetration.dll: https://www.virustotal.com/gui/file-analysis/ZTAzMDY3MThlZmMzYTA0ZjY0OWYwNzA1YjUwZDYxYTE6MTc5ODA4NjY3MA==

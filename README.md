@@ -5,7 +5,7 @@
 - `euphoria.lua` — main script.
 - `euphoria_dlc.lua` — additional visual and utility modules.
 
-**Build date:** `13.12.2026`
+**Build date:** `24.12.2026`
 
 The scripts use controls provided by the native Skeet UI. The former custom GUI and its custom GUI API are no longer part of the project.
 
@@ -43,9 +43,13 @@ Expected directory layout:
 %LOCALAPPDATA%\skeet\
 ├── euphoria.lua
 ├── euphoria_dlc.lua
+├── euphoria_cfg\
+│   ├── euphoria.txt
+│   └── euphoria.dlc.txt
 ├── native\
 │   ├── latency.dll
-│   └── namechanger.dll
+│   ├── namechanger.dll
+│   └── penetration.dll
 └── sounds\
     └── euphoria_sfx.mp3
 ```
@@ -156,9 +160,9 @@ Keep the prefix when sharing or importing a configuration. Use the configuration
 
 | Symptom | Possible cause | What to do |
 |---|---|---|
-| `NameChanger`/`Latency` shows `DLL not found` | The DLL is not in a recognized location. | Place `namechanger.dll`/`latency.dll` in `%LOCALAPPDATA%\skeet\native\`. |
-| `NameChanger`/`Latency` shows `DLL init failed` | The DLL is incompatible, a required runtime is missing, or initialization failed. | Use the matching x64 DLL and install its required Visual C++ runtime. |
-| `NameChanger`/`Latency` shows `FFI unavailable` | The loader does not expose the FFI functionality required by the DLL integration. | Check that the loader/API version supports the required FFI functionality. |
+| `NameChanger`/`Latency`/`Crosshair` shows `DLL not found` | The DLL is not in a recognized location. | Place `namechanger.dll`/`latency.dll`/`penetration.dll` in `%LOCALAPPDATA%\skeet\native\`. |
+| `NameChanger`/`Latency`/`Crosshair` shows `DLL init failed` | The DLL is incompatible, a required runtime is missing, or initialization failed. | Use the matching x64 DLL and install its required Visual C++ runtime. |
+| `NameChanger`/`Latency`/`Crosshair` shows `FFI unavailable` | The loader does not expose the FFI functionality required by the DLL integration. | Check that the loader/API version supports the required FFI functionality. |
 | A script does not appear in the Lua list | The file is in the wrong directory or the loader has not refreshed its script list. | Check the configured Lua directory, verify the filename, then refresh/restart the loader. |
 | A script does not respond after editing/replacing it | The old script instance may still be loaded. | Open **PRESETS & LUA**, select the relevant `euphoria.lua` or `euphoria_dlc.lua` entry, and click **Reload script**. |
 | Settings return to defaults after reloading | This is the current configuration behavior. | Export the configuration before reload and import it again afterward. |
@@ -175,9 +179,13 @@ build/
 ├── skeet/
 │   ├── euphoria.lua
 │   ├── euphoria_dlc.lua
+│   ├── euphoria_cfg\
+│   │   ├── euphoria.txt
+│   │   └── euphoria.dlc.txt
 │   ├── native\
 │   │   ├── latency.dll
 │   │   ├── namechanger.dll
+│   │   ├── penetration.dll
 │   │   └── virustotal.txt
 │   └── sounds\
 │       └── euphoria_sfx.mp3
