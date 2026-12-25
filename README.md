@@ -5,7 +5,7 @@
 - `euphoria.lua` — main script.
 - `euphoria_dlc.lua` — additional visual and utility modules.
 
-**Build date:** `07.12.2026`
+**Build date:** `13.12.2026`
 
 The scripts use controls provided by the native Skeet UI. The former custom GUI and its custom GUI API are no longer part of the project.
 
@@ -29,15 +29,13 @@ The scripts use controls provided by the native Skeet UI. The former custom GUI 
 - Skeet by RazeClub with a compatible Lua loader and the public Skeet Lua API used by the scripts.
 - `namechanger.dll` for the NameChanger module. The DLL must be compatible with the 64-bit client and have its required Visual C++ runtime available.
 
-The scripts can be loaded without `namechanger.dll`, but NameChanger will not work until the DLL is found and initialized.
+The scripts can be loaded without `namechanger.dll` and `latency.dll`, but NameChanger will not work until the DLL is found and initialized.
 
 ## Installation
 
-1. Copy `euphoria.lua` and `euphoria_dlc.lua` into the Lua scripts directory used by your Skeet loader. With the standard directory layout used by previous builds, this is `%LOCALAPPDATA%\skeet\` (usually `C:\Users\<user>\AppData\Local\skeet\`).
-2. Create the `native` subfolder if it does not exist.
-3. Copy `namechanger.dll` into `%LOCALAPPDATA%\skeet\native\`.
-4. Launch CS2 through your usual Skeet loader.
-5. Open **PRESETS & LUA** in the native Skeet UI. Find `euphoria.lua` and `euphoria_dlc.lua` in the Lua scripts list, then enable the scripts you want to use. Load both for the complete feature set.
+1. Copy the entire `skeet\` folder, then paste it over the already created loader folder in `%LOCALAPPDATA%\` (usually `C:\Users\<user>\AppData\Local\skeet\`)
+2. Launch CS2 via your regular Skeet loader
+3. Open **PRESETS & LUA** in the native Skeet UI. Find `euphoria.lua` and `euphoria_dlc.lua` in the list of Lua scripts and enable the required scripts. For a full set of features, load both
 
 Expected directory layout:
 
@@ -45,8 +43,11 @@ Expected directory layout:
 %LOCALAPPDATA%\skeet\
 ├── euphoria.lua
 ├── euphoria_dlc.lua
-└── native\
-    └── namechanger.dll
+├── native\
+│   ├── latency.dll
+│   └── namechanger.dll
+└── sounds\
+    └── euphoria_sfx.mp3
 ```
 
 If your loader uses a custom Lua directory, use that directory instead of the standard path above.
@@ -63,11 +64,13 @@ If your loader uses a custom Lua directory, use that directory instead of the st
 | **Anti-Aim Builder** | Per-state Anti-Aim setup for **Stand**, **Crouch**, **Move**, and **Air**. Includes Yaw/Pitch presets or custom values, additional Jitter/Spin settings, and randomized Yaw/Pitch flicks. |
 | **On-shot Anti-Aim** | Changes Anti-Aim on the tick of your own shot. |
 | **Defensive Anti-Aim** | Changes Anti-Aim when an opponent fires at your model. This is separate from On-shot Anti-Aim. |
-| **AutoWall** | Truth awall information with a visual square marker indicating penetrated or blocked targets. |
-| **HeadWear** | Local head accessory visual with Halo or Holy Cross selection, position, rotation, and color controls. |
-| **Menu Background** | Blur and particle effects displayed while the native Skeet UI is open. |
+| **Latency** | Changing the packet transmission delay to the server (Ping Spike), or visually changing the ping in the Scoreboard/TAB (Local) |
 | **NameChanger** | Custom nickname mode and nickname stealing, together with Clantag presets and animation settings. |
 | **TrashTalk** | Chat messages on kill/death with language, phrase selection, team-chat-only, and interval options. |
+| **AutoWall** | Truth awall information with a visual square marker indicating penetrated or blocked targets. |
+| **Menu Background** | Blur and particle effects displayed while the native Skeet UI is open. |
+
+
 
 #### Anti-Aim Builder
 
@@ -104,13 +107,15 @@ TrashTalk supports kill and death conditions, Russian and English phrases, selec
 | Module | Description |
 |---|---|
 | **Home** | Import and export the DLC configuration through the clipboard. |
+| **Autobuy** | Configures primary/secondary weapons, armor, utility, additional equipment (such as defuse kit and Zeus), purchase delay, and None-value selections. |
 | **Backtrack** | Visual history of enemy positions with Smooth/Model modes, custom colors, and information about the selected record. |
 | **Crosshair** | Custom visual crosshair with outline control, penetration detection, and color changes. Best used with the native CS2 crosshair disabled. |
-| **Local Trail** | Visual trail behind the local player with rainbow and fade effects. |
+| **Force scope lines** | Custom scope for sniper rifles and submachine guns with a scope: crosshair across the entire width and height of the screen with color selection |
 | **Enemy Arrows** | On-screen/off-screen enemy indicators with neon glow, health-based coloring, and four styles. |
 | **DoubleTap Indicator** | Visualizes the native DoubleTap state. Supports Scope- and Screen-based positioning, with controls for type, size, offset, thickness, and color. Screen mode includes additional fine-tuning controls. |
+| **HeadWear** | Local head accessory visual with Halo or Holy Cross selection, position, rotation, and color controls. |
 | **Watermark** | Displays FPS, velocity, network jitter, and Skeet session time. The watermark includes a `SESSION` label. |
-| **Autobuy** | Configures primary/secondary weapons, armor, utility, additional equipment (such as defuse kit and Zeus), purchase delay, and None-value selections. |
+| **Local Trail** | Visual trail behind the local player with rainbow and fade effects. |
 
 The Watermark displays the Skeet work-session time rather than the current system clock. Its sections are fixed; the previous per-section visibility configuration is no longer available. The Map section has been removed.
 
@@ -151,9 +156,9 @@ Keep the prefix when sharing or importing a configuration. Use the configuration
 
 | Symptom | Possible cause | What to do |
 |---|---|---|
-| `NameChanger` shows `DLL not found` | The DLL is not in a recognized location. | Place `namechanger.dll` in `%LOCALAPPDATA%\skeet\native\`. |
-| `NameChanger` shows `DLL init failed` | The DLL is incompatible, a required runtime is missing, or initialization failed. | Use the matching x64 DLL and install its required Visual C++ runtime. |
-| `NameChanger` shows `FFI unavailable` | The loader does not expose the FFI functionality required by the DLL integration. | Check that the loader/API version supports the required FFI functionality. |
+| `NameChanger`/`Latency` shows `DLL not found` | The DLL is not in a recognized location. | Place `namechanger.dll`/`latency.dll` in `%LOCALAPPDATA%\skeet\native\`. |
+| `NameChanger`/`Latency` shows `DLL init failed` | The DLL is incompatible, a required runtime is missing, or initialization failed. | Use the matching x64 DLL and install its required Visual C++ runtime. |
+| `NameChanger`/`Latency` shows `FFI unavailable` | The loader does not expose the FFI functionality required by the DLL integration. | Check that the loader/API version supports the required FFI functionality. |
 | A script does not appear in the Lua list | The file is in the wrong directory or the loader has not refreshed its script list. | Check the configured Lua directory, verify the filename, then refresh/restart the loader. |
 | A script does not respond after editing/replacing it | The old script instance may still be loaded. | Open **PRESETS & LUA**, select the relevant `euphoria.lua` or `euphoria_dlc.lua` entry, and click **Reload script**. |
 | Settings return to defaults after reloading | This is the current configuration behavior. | Export the configuration before reload and import it again afterward. |
@@ -166,10 +171,19 @@ If the NameChanger status remains at `Initializing…`, check the DLL path and c
 ## Package contents
 
 ```text
-release/
-├── euphoria.lua       # Main script
-├── euphoria_dlc.lua   # Additional modules
-└── namechanger.dll    # Required only for NameChanger
+build/
+├── skeet/
+│   ├── euphoria.lua
+│   ├── euphoria_dlc.lua
+│   ├── native\
+│   │   ├── latency.dll
+│   │   ├── namechanger.dll
+│   │   └── virustotal.txt
+│   └── sounds\
+│       └── euphoria_sfx.mp3
+├── LICENSE
+├── README.md
+└── README_RU.md
 ```
 
 No separate custom GUI assets, icon directory, `menu.cfg`, or automatically generated `.lua.json` configuration file is required by this build.
