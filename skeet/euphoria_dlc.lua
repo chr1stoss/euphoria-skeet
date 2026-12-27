@@ -384,17 +384,26 @@ local function FOS_should_draw_scope_lines(scope_info, combat_context, scoped)
     return false
 end
 
-SB.play_euphoria_sfx = function()
+SB.play_import_sfx = function()
     if type(audio) == "table" and type(audio.play) == "function" then
         SB.api_safe(function()
-            audio.play("sounds/euphoria_sfx.mp3", false)
+            audio.play("sounds/euphoria_import_sfx.mp3", false)
+        end)
+    end
+end
+
+SB.play_failed_sfx = function()
+    if type(audio) == "table" and type(audio.play) == "function" then
+        SB.api_safe(function()
+            audio.play("sounds/euphoria_failed_sfx.mp3", false)
         end)
     end
 end
 
 if type(audio) == "table" and type(audio.preload) == "function" then
     SB.api_safe(function()
-        audio.preload("sounds/euphoria_sfx.mp3")
+        audio.preload("sounds/euphoria_import_sfx.mp3")
+        audio.preload("sounds/euphoria_failed_sfx.mp3")
     end)
 end
 
@@ -3376,23 +3385,29 @@ SB.log = function() end
 SB.begin_import = function()
     local read_ok, read_err, encoded = api.protect(function() return SB.clipboard_get() end)
     if not read_ok or type(encoded) ~= "string" or encoded == "" then
+        SB.play_failed_sfx()
         SB.log("error", "Clipboard read failed: " .. tostring(read_err or "clipboard is empty"))
         return
     end
 
     if encoded:sub(1, #SB.config_prefix) ~= SB.config_prefix then
+        SB.play_failed_sfx()
         SB.log("error", "Wrong config type. Expected prefix: " .. SB.config_prefix)
         return
     end
     local apply_ok, apply_err, count = api.protect(function() return SB.config_import(encoded) end)
     if not apply_ok then
+        SB.play_failed_sfx()
         SB.log("error", "Import failed: " .. tostring(apply_err))
         return
     end
     if (tonumber(count) or 0) > 0 then
-        SB.play_euphoria_sfx()
+        SB.play_import_sfx()
+        SB.log("ok", "Imported " .. tostring(count or 0) .. " settings/binds from clipboard.")
+    else
+        SB.play_failed_sfx()
+        SB.log("error", "Import failed: no matching settings or binds were imported.")
     end
-    SB.log("ok", "Imported " .. tostring(count or 0) .. " settings/binds from clipboard.")
 end
 
 SB.begin_export = function()

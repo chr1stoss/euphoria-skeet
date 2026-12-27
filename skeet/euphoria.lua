@@ -13,13 +13,13 @@ local picker_positions = {}
 
 local state = {
     aa_active_profile = 1,
-    aw_truth = false,
-    aw_visual = false,
-    aw_col_through = {r = 0,   g = 255, b = 100, a = 255},
-    aw_col_blocked = {r = 255, g = 50,  b = 50,  a = 255},
-    aw_sq_size = 9,
-    aw_smooth = 0.7,
-    aw_hold = 0.25,
+    rbv_enabled = false,
+    rbv_visual = false,
+    rbv_col_pen = {r = 0,   g = 255, b = 100, a = 255},
+    rbv_col_blk = {r = 255, g = 50,  b = 50,  a = 255},
+    rbv_sq_size = 9,
+    rbv_smooth = 0.7,
+    rbv_hold = 0.25,
     nc_on = false,
     nc_name = "chr1stoss",
     nc_type = 1,
@@ -47,88 +47,76 @@ local state = {
     euphoria_hub_feature = 1,
     aa_stand_enabled = false,
     aa_stand_at_target = false,
+    aa_stand_disable_on_use = false,
     aa_stand_aa_types = 1,
-    aa_stand_flick_enabled = false,
-    aa_stand_flick_axes = {false, false},
+    aa_stand_flick_axis = 1,
     aa_stand_flick_yaw_enabled = false,
     aa_stand_flick_pitch_enabled = false,
-    aa_stand_flick_flags_migrated = false,
     aa_stand_extra_yaw_enabled = false,
     aa_stand_flick_yaw_delay = 1.0,
     aa_stand_flick_pitch_delay = 1.0,
     aa_stand_yaw = 1,
     aa_stand_yaw_custom = 0,
     aa_stand_pitch = 1,
-    aa_stand_pitch_custom = 0,
     aa_stand_type = 1,
     aa_stand_spin_dir = 1,
     aa_stand_spin_speed = 30,
     aa_stand_jitter_mode = 1,
     aa_stand_jitter_degree = 30,
-    aa_stand_jitter_speed = 0.1,
     aa_crouch_enabled = false,
     aa_crouch_at_target = false,
+    aa_crouch_disable_on_use = false,
     aa_crouch_aa_types = 1,
-    aa_crouch_flick_enabled = false,
-    aa_crouch_flick_axes = {false, false},
+    aa_crouch_flick_axis = 1,
     aa_crouch_flick_yaw_enabled = false,
     aa_crouch_flick_pitch_enabled = false,
-    aa_crouch_flick_flags_migrated = false,
     aa_crouch_extra_yaw_enabled = false,
     aa_crouch_flick_yaw_delay = 1.0,
     aa_crouch_flick_pitch_delay = 1.0,
     aa_crouch_yaw = 1,
     aa_crouch_yaw_custom = 0,
     aa_crouch_pitch = 1,
-    aa_crouch_pitch_custom = 0,
     aa_crouch_type = 1,
     aa_crouch_spin_dir = 1,
     aa_crouch_spin_speed = 30,
     aa_crouch_jitter_mode = 1,
     aa_crouch_jitter_degree = 30,
-    aa_crouch_jitter_speed = 0.1,
     aa_move_enabled = false,
     aa_move_at_target = false,
+    aa_move_disable_on_use = false,
     aa_move_aa_types = 1,
-    aa_move_flick_enabled = false,
-    aa_move_flick_axes = {false, false},
+    aa_move_flick_axis = 1,
     aa_move_flick_yaw_enabled = false,
     aa_move_flick_pitch_enabled = false,
-    aa_move_flick_flags_migrated = false,
     aa_move_extra_yaw_enabled = false,
     aa_move_flick_yaw_delay = 1.0,
     aa_move_flick_pitch_delay = 1.0,
     aa_move_yaw = 1,
     aa_move_yaw_custom = 0,
     aa_move_pitch = 1,
-    aa_move_pitch_custom = 0,
     aa_move_type = 1,
     aa_move_spin_dir = 1,
     aa_move_spin_speed = 30,
     aa_move_jitter_mode = 1,
     aa_move_jitter_degree = 30,
-    aa_move_jitter_speed = 0.1,
     aa_air_enabled = false,
     aa_air_at_target = false,
+    aa_air_disable_on_use = false,
     aa_air_aa_types = 1,
-    aa_air_flick_enabled = false,
-    aa_air_flick_axes = {false, false},
+    aa_air_flick_axis = 1,
     aa_air_flick_yaw_enabled = false,
     aa_air_flick_pitch_enabled = false,
-    aa_air_flick_flags_migrated = false,
     aa_air_extra_yaw_enabled = false,
     aa_air_flick_yaw_delay = 1.0,
     aa_air_flick_pitch_delay = 1.0,
     aa_air_yaw = 1,
     aa_air_yaw_custom = 0,
     aa_air_pitch = 1,
-    aa_air_pitch_custom = 0,
     aa_air_type = 1,
     aa_air_spin_dir = 1,
     aa_air_spin_speed = 30,
     aa_air_jitter_mode = 1,
     aa_air_jitter_degree = 30,
-    aa_air_jitter_speed = 0.1,
     aa_air_only_space = false,
     aa_air_space_threshold = 0.5,
     aa_air_duck = false,
@@ -164,18 +152,15 @@ local state = {
     osaa_yaw_custom = 0,
     osaa_pitch_enabled = false,
     osaa_pitch = 1,
-    osaa_pitch_custom = 0,
     osaa_type_enabled = false,
     osaa_type = 1,
     osaa_spin_dir = 1,
     osaa_spin_speed = 30,
     osaa_jitter_mode = 1,
     osaa_jitter_degree = 30,
-    osaa_jitter_speed = 0.10,
     osaa_enemy_enabled = false,
     osaa_enemy_offset = 0,
     osaa_enemy_pitch = 1,
-    osaa_enemy_pitch_custom = 0,
     -- Latency
     latency_enabled = false,
     latency_mode = 2,
@@ -717,24 +702,32 @@ do
     state.osaa_editor_component = math.max(1, math.min(3, math.floor(tonumber(state.osaa_editor_component) or 1)))
     state.osaa_enemy_offset = math.max(-89, math.min(89, tonumber(state.osaa_enemy_offset) or 0))
     state.osaa_enemy_pitch = math.max(1, math.min(5, math.floor(tonumber(state.osaa_enemy_pitch) or 1)))
-    state.osaa_enemy_pitch_custom = math.max(-89, math.min(89, tonumber(state.osaa_enemy_pitch_custom) or 0))
 end
 
 SB.api_safe = function(fn)
     return api.protect(fn)
 end
 
-SB.play_euphoria_sfx = function()
+SB.play_import_sfx = function()
     if type(audio) == "table" and type(audio.play) == "function" then
         SB.api_safe(function()
-            audio.play("sounds/euphoria_sfx.mp3", false)
+            audio.play("sounds/euphoria_import_sfx.mp3", false)
+        end)
+    end
+end
+
+SB.play_failed_sfx = function()
+    if type(audio) == "table" and type(audio.play) == "function" then
+        SB.api_safe(function()
+            audio.play("sounds/euphoria_failed_sfx.mp3", false)
         end)
     end
 end
 
 if type(audio) == "table" and type(audio.preload) == "function" then
     SB.api_safe(function()
-        audio.preload("sounds/euphoria_sfx.mp3")
+        audio.preload("sounds/euphoria_import_sfx.mp3")
+        audio.preload("sounds/euphoria_failed_sfx.mp3")
     end)
 end
 
@@ -1077,32 +1070,87 @@ events.on("paint", function()
     end
 end)
 
--- AutoWall
-local aw_target, aw_is_pen, aw_init = nil, false, false
-local aw_pos = {x=0, y=0, z=0}
-local aw_expires = 0
-SB.aw_reset = function() aw_target = nil; aw_is_pen = false; aw_init = false end
-events.on("shutdown", SB.aw_reset)
+-- Ragebot visual
+local rbv_target, rbv_is_pen, rbv_init = nil, false, false
+local rbv_pos = {x=0, y=0, z=0}
+local rbv_expires = 0
+SB.rbv_reset = function()
+    rbv_target, rbv_is_pen, rbv_init, rbv_expires = nil, false, false, 0
+end
+events.on("shutdown", SB.rbv_reset)
+
 events.on("pre_rage", function()
-    if not (state.aw_truth and state.aw_visual) then SB.aw_reset(); return end
-    local me = entity.local_player()
-    if not me or not me.alive then SB.aw_reset(); return end
+    if not (state.rbv_enabled and state.rbv_visual) then SB.rbv_reset(); return end
+
+    -- These combat/entity APIs are native extension calls. Protect each boundary so
+    -- a stale entity or unavailable hitbox cannot abort the Lua extension callback.
+    local me_ok, _, me_origin = api.protect(function()
+        local me = entity.local_player()
+        if not me or not me.alive or not me.origin then return nil end
+        return {x = tonumber(me.origin.x), y = tonumber(me.origin.y), z = tonumber(me.origin.z)}
+    end)
+    if not me_ok or type(me_origin) ~= "table"
+        or not me_origin.x or not me_origin.y or not me_origin.z then
+        SB.rbv_reset()
+        return
+    end
+
+    local players_ok, _, players = api.protect(function() return entity.players(true) end)
+    if not players_ok or type(players) ~= "table" then
+        SB.rbv_reset()
+        return
+    end
+
     local best, best_s = nil, -math.huge
-    for _, pl in ipairs(entity.players(true)) do
-        if pl.alive then
-            local dx, dy, dz = pl.origin.x - me.origin.x, pl.origin.y - me.origin.y, pl.origin.z - me.origin.z
+    for _, pl in ipairs(players) do
+        local pl_ok, _, player_data = api.protect(function()
+            if not pl or not pl.alive or not pl.id or not pl.origin then return nil end
+            return {
+                id = pl.id,
+                x = tonumber(pl.origin.x),
+                y = tonumber(pl.origin.y),
+                z = tonumber(pl.origin.z),
+            }
+        end)
+        if pl_ok and type(player_data) == "table"
+            and player_data.x and player_data.y and player_data.z then
+            local dx = player_data.x - me_origin.x
+            local dy = player_data.y - me_origin.y
+            local dz = player_data.z - me_origin.z
             if dx*dx + dy*dy + dz*dz < 4000*4000 then
-                local hb = combat.hitboxes(pl.id)
-                if hb then
+                local hb_ok, _, hb = api.protect(function()
+                    return combat.hitboxes(player_data.id)
+                end)
+                if hb_ok and type(hb) == "table" and type(hb.hitboxes) == "table" then
                     for _, h2 in ipairs(hb.hitboxes) do
-                        local d = combat.damage(pl.id, h2.center, hb.tick)
-                        if d then
-                            local sc = d.damage
-                            if d.penetrated then sc = sc + 20 end
-                            if d.hitgroup == 1 then sc = sc + 40 end
-                            if sc > best_s then
-                                best = {pos = h2.center, pen = d.penetrated}
-                                best_s = sc
+                        local center_ok, _, raw_center, center_pos = api.protect(function()
+                            local center = h2 and h2.center
+                            if not center then return nil, nil end
+                            local pos = {
+                                x = tonumber(center.x),
+                                y = tonumber(center.y),
+                                z = tonumber(center.z),
+                            }
+                            if not pos.x or not pos.y or not pos.z then return nil, nil end
+                            return center, pos
+                        end)
+                        if center_ok and raw_center and center_pos then
+                            local dmg_ok, _, dmg = api.protect(function()
+                                return combat.damage(player_data.id, raw_center, hb.tick)
+                            end)
+                            if dmg_ok and dmg ~= nil then
+                                local info_ok, _, damage, penetrated, hitgroup = api.protect(function()
+                                    return tonumber(dmg.damage), dmg.penetrated == true, tonumber(dmg.hitgroup)
+                                end)
+                                if info_ok and type(damage) == "number" then
+                                    local score = damage
+                                    if penetrated then score = score + 20 end
+                                    if hitgroup == 1 then score = score + 40 end
+                                    if score > best_s then
+                                        best = {pos = center_pos, pen = penetrated}
+                                        best_s = score
+                                    end
+                                end
                             end
                         end
                     end
@@ -1110,31 +1158,60 @@ events.on("pre_rage", function()
             end
         end
     end
+
     if best then
-        aw_target = {x = best.pos.x, y = best.pos.y, z = best.pos.z}
-        aw_is_pen = best.pen
-        aw_expires = client.time() + state.aw_hold
-    else SB.aw_reset() end
-end)
-events.on("paint", function()
-    if not (state.aw_truth and state.aw_visual) then SB.aw_reset(); return end
-    if client.time() > aw_expires then SB.aw_reset(); return end
-    if not aw_target then return end
-    if not aw_init then
-        aw_pos.x, aw_pos.y, aw_pos.z = aw_target.x, aw_target.y, aw_target.z
-        aw_init = true
+        rbv_target = best.pos
+        rbv_is_pen = best.pen
+        local time_ok, _, now = api.protect(function() return client.time() end)
+        if time_ok and type(now) == "number" then
+            rbv_expires = now + (tonumber(state.rbv_hold) or 0.25)
+        else
+            SB.rbv_reset()
+        end
     else
-        local k = 1 - math.exp(-state.aw_smooth * 20 * render.frame_time())
-        aw_pos.x = aw_pos.x + (aw_target.x - aw_pos.x) * k
-        aw_pos.y = aw_pos.y + (aw_target.y - aw_pos.y) * k
-        aw_pos.z = aw_pos.z + (aw_target.z - aw_pos.z) * k
+        SB.rbv_reset()
     end
-    local sx, sy, on = render.world_to_screen(aw_pos)
-    if not sx or not on then return end
-    local sz, half = state.aw_sq_size, state.aw_sq_size * 0.5
-    local b = aw_is_pen and state.aw_col_through or state.aw_col_blocked
-    render.rect(sx - half, sy - half, sz, sz, {b.r, b.g, b.b, 255}, false)
-    render.rect(sx - half + 1, sy - half + 1, sz - 2, sz - 2, {b.r, b.g, b.b, 80}, true)
+end)
+
+events.on("paint", function()
+    if not (state.rbv_enabled and state.rbv_visual) then SB.rbv_reset(); return end
+    if not rbv_target then return end
+
+    local time_ok, _, now = api.protect(function() return client.time() end)
+    if not time_ok or type(now) ~= "number" or now > rbv_expires then
+        SB.rbv_reset()
+        return
+    end
+
+    if not rbv_init then
+        rbv_pos.x, rbv_pos.y, rbv_pos.z = rbv_target.x, rbv_target.y, rbv_target.z
+        rbv_init = true
+    else
+        local frame_ok, _, frame_time = api.protect(function() return render.frame_time() end)
+        frame_time = frame_ok and tonumber(frame_time) or nil
+        if not frame_time or frame_time < 0 then return end
+        local smooth = math.max(0.1, math.min(1.0, tonumber(state.rbv_smooth) or 0.7))
+        local k = 1 - math.exp(-smooth * 20 * frame_time)
+        rbv_pos.x = rbv_pos.x + (rbv_target.x - rbv_pos.x) * k
+        rbv_pos.y = rbv_pos.y + (rbv_target.y - rbv_pos.y) * k
+        rbv_pos.z = rbv_pos.z + (rbv_target.z - rbv_pos.z) * k
+    end
+
+    local screen_ok, _, sx, sy, on = api.protect(function()
+        return render.world_to_screen(rbv_pos)
+    end)
+    if not screen_ok or not sx or not sy or not on then return end
+
+    local sz = math.max(4, math.min(40, tonumber(state.rbv_sq_size) or 9))
+    local half = sz * 0.5
+    local b = rbv_is_pen and state.rbv_col_pen or state.rbv_col_blk
+    if type(b) ~= "table" then return end
+    local r, g, bl = tonumber(b.r), tonumber(b.g), tonumber(b.b)
+    if not r or not g or not bl then return end
+    api.protect(function()
+        render.rect(sx - half, sy - half, sz, sz, {r, g, bl, 255}, false)
+        render.rect(sx - half + 1, sy - half + 1, sz - 2, sz - 2, {r, g, bl, 80}, true)
+    end)
 end)
 
 -- NAMECHANGER
@@ -1698,16 +1775,8 @@ end)
 
 -- ANTI-AIM
 local aa_rt = {
-    jit_phase      = { aa_stand=false, aa_crouch=false, aa_move=false, aa_air=false, osaa=false },
-    jit_last       = { aa_stand=0, aa_crouch=0, aa_move=0, aa_air=0, osaa=0 },
-    jit_rand       = { aa_stand=0, aa_crouch=0, aa_move=0, aa_air=0, osaa=0 },
-    jit_idx        = { aa_stand=0, aa_crouch=0, aa_move=0, aa_air=0, osaa=0 },
-    flick_yaw_last = { aa_stand=0, aa_crouch=0, aa_move=0, aa_air=0 },
-    flick_yaw_val  = { aa_stand=0, aa_crouch=0, aa_move=0, aa_air=0 },
-    flick_yaw_active = { aa_stand=false, aa_crouch=false, aa_move=false, aa_air=false },
-    flick_pit_last = { aa_stand=0, aa_crouch=0, aa_move=0, aa_air=0 },
-    flick_pit_val  = { aa_stand=0, aa_crouch=0, aa_move=0, aa_air=0 },
-    flick_pit_active = { aa_stand=false, aa_crouch=false, aa_move=false, aa_air=false },
+    flick_yaw_next = { aa_stand=nil, aa_crouch=nil, aa_move=nil, aa_air=nil },
+    flick_pit_next = { aa_stand=nil, aa_crouch=nil, aa_move=nil, aa_air=nil },
     manual_arrows_checked_at = -1,
     manual_arrows_cached = false,
     native_spin_active = false,
@@ -1715,23 +1784,56 @@ local aa_rt = {
     native_spin_scan_at = -1,
     native_spin_applied_spin_field = nil,
     native_spin_applied_speed_field = nil,
+    native_controls_scan_at = -1,
+    pipeline_active = false,
+    rotation_override_active = false,
     defensive_aa_active = false,
 }
 
-local AA_PITCH_MAP = { [1] = 3, [2] = 0, [3] = 2, [4] = 1, [5] = 3 }
+local function aa_random_flick_due(now, profile, next_times, upper_window, enabled)
+    if not enabled then
+        next_times[profile] = nil
+        return false
+    end
+
+    local maximum = tonumber(upper_window) or 5.0
+    maximum = math.max(0.5, math.min(10.0, maximum))
+    local next_at = next_times[profile]
+    if not next_at then
+        next_times[profile] = now + 0.5 + math.random() * (maximum - 0.5)
+        return false
+    end
+
+    if now < next_at then return false end
+    next_times[profile] = now + 0.5 + math.random() * (maximum - 0.5)
+    return true
+end
+
+-- Euphoria's UI combo is 1-based, but the native AA Pitch enum is 0-based:
+-- Off=0, Down=1, Up=2, Zero=3, Jitter=4.
+local AA_PITCH_MAP = { [1] = 0, [2] = 1, [3] = 2, [4] = 3, [5] = 4 }
 
 local AA_RESERVED = {
     ["anti aim"] = true, ["anti-aim"] = true,
-    ["rotation"] = true, ["pitch mode"] = true, ["custom pitch"] = true,
+    ["rotation"] = true, ["aarotation"] = true, ["pitch mode"] = true, ["custom pitch"] = true,
     ["pitch"] = true, ["yaw"] = true, ["yaw mode"] = true,
     ["yaw offset"] = true, ["pitch offset"] = true,
-    ["at target"] = true,
+    ["at target"] = true, ["attarget"] = true,
+    ["disable on use"] = true, ["disableonuse"] = true,
+    ["disable jitter in air"] = true, ["disablejitterinair"] = true,
+    ["aa jitter"] = true, ["aajitter"] = true,
+    ["jitter mode"] = true, ["jittermode"] = true,
     ["spin"] = true, ["spinspeed"] = true,
 }
 local AA_MODIFIERS = {}
 local AA_ROTATION_FIELD = nil
 local AA_NATIVE_SPIN_FIELD = nil
 local AA_NATIVE_SPIN_SPEED_FIELD = nil
+local AA_NATIVE_JITTER_FIELD = nil
+local AA_NATIVE_JITTER_MODE_FIELD = nil
+local AA_NATIVE_PITCH_FIELD = nil
+local AA_NATIVE_AT_TARGET_FIELD = nil
+local AA_NATIVE_DISABLE_ON_USE_FIELD = nil
 SB.aa_manual_settings = {}
 do
 
@@ -1752,7 +1854,7 @@ do
                 local type_name = tostring(f.type or ""):lower()
                 local key = real_cat .. "/" .. nc
 
-                if is_aa_cat and nc == "rotation" then
+                if is_aa_cat and (nc == "rotation" or nc == "aarotation") then
                     AA_ROTATION_FIELD = {
                         cat = real_cat, name = real_name,
                         type = type_name, writable = f.writable,
@@ -1767,6 +1869,18 @@ do
                         cat = real_cat, name = real_name,
                         type = type_name, writable = f.writable,
                     }
+                elseif is_aa_cat and nc == "aajitter" then
+                    AA_NATIVE_JITTER_FIELD = { cat = real_cat, name = real_name, type = type_name, writable = f.writable }
+                elseif is_aa_cat and nc == "jittermode" then
+                    AA_NATIVE_JITTER_MODE_FIELD = { cat = real_cat, name = real_name, type = type_name, writable = f.writable }
+                elseif is_aa_cat and nc == "pitch" then
+                    AA_NATIVE_PITCH_FIELD = { cat = real_cat, name = real_name, type = type_name, writable = f.writable }
+                elseif is_aa_cat and nc == "pitchmode" and not AA_NATIVE_PITCH_FIELD then
+                    AA_NATIVE_PITCH_FIELD = { cat = real_cat, name = real_name, type = type_name, writable = f.writable }
+                elseif is_aa_cat and nc == "attarget" then
+                    AA_NATIVE_AT_TARGET_FIELD = { cat = real_cat, name = real_name, type = type_name, writable = f.writable }
+                elseif is_aa_cat and nc == "disableonuse" then
+                    AA_NATIVE_DISABLE_ON_USE_FIELD = { cat = real_cat, name = real_name, type = type_name, writable = f.writable }
                 end
 
                 if is_aa_cat and not seen[key] then
@@ -1862,21 +1976,54 @@ SB.aa_release_modifiers = function()
         end
     end
 end
-SB.aa_reset_native_rotation = function()
+local function aa_rotation_target()
     local field = AA_ROTATION_FIELD
-    if not field or field.writable ~= true then return false end
-    local field_type = tostring(field.type or ""):lower()
-    if field_type ~= "number" and field_type ~= "float" and field_type ~= "int" and field_type ~= "integer" and field_type ~= "slider" then
-        return false
+    if field then
+        return field.cat, field.name, field
+    end
+    return "anti aim", "rotation", nil
+end
+
+SB.aa_reset_native_rotation = function()
+    local category, name, field = aa_rotation_target()
+    if field and field.writable == false then
+        category, name, field = "anti aim", "rotation", nil
     end
 
     local set_ok, _, set_result = api.protect(function()
-        return settings.set(field.cat, field.name, 0)
+        return settings.set(category, name, 0)
     end)
-    if not set_ok or set_result == false then
-        return false
+    if set_ok and set_result ~= false then
+        return true
     end
-    return true
+
+    -- Some loader builds expose override() but not settings.set(). Keep the
+    -- native rotation at its neutral value instead of leaving the last AA value.
+    local override_ok, _, override_result = api.protect(function()
+        return settings.override(category, name, 0)
+    end)
+    return override_ok and override_result ~= false
+end
+
+SB.aa_set_rotation = function(value)
+    local category, name, field = aa_rotation_target()
+    if field and field.writable == false then
+        category, name = "anti aim", "rotation"
+    end
+
+    local ok, _, result = api.protect(function()
+        return settings.override(category, name, value)
+    end)
+    local applied = ok and result ~= false
+
+    if value ~= nil then
+        if applied then aa_rt.rotation_override_active = true end
+    elseif aa_rt.rotation_override_active then
+        local reset = SB.aa_reset_native_rotation()
+        aa_rt.rotation_override_active = not (applied and reset)
+    end
+
+    return applied
 end
 
 SB.aa_refresh_native_spin_fields = function(force)
@@ -1943,6 +2090,94 @@ SB.aa_refresh_native_spin_fields = function(force)
     return AA_NATIVE_SPIN_FIELD ~= nil and AA_NATIVE_SPIN_SPEED_FIELD ~= nil
 end
 
+SB.aa_refresh_native_controls = function(force)
+    local now = client.time()
+    if not force and now - (aa_rt.native_controls_scan_at or -1) < 0.50 then return end
+    aa_rt.native_controls_scan_at = now
+
+    local function compact_name(value)
+        return tostring(value or ""):lower():gsub("[^%w]", "")
+    end
+    local ok, _, list = api.protect(function() return settings.list() end)
+    if not ok or type(list) ~= "table" then return end
+
+    for _, field in ipairs(list) do
+        if type(field) == "table" then
+            local category = tostring(field.category or field.cat or "")
+            local compact_category = compact_name(category .. " "
+                .. tostring(field.tab or "") .. " "
+                .. tostring(field.group or "") .. " "
+                .. tostring(field.section or ""))
+            local is_aa_category = compact_category:find("antiaim", 1, true) ~= nil
+                or compact_category == "aa" or compact_category:match("^aa[%w_]*") ~= nil
+            if is_aa_category then
+                local name = tostring(field.name or field.label or "")
+                local compact_field_name = compact_name(name)
+                local descriptor = {
+                    cat = category, name = name,
+                    type = tostring(field.type or ""):lower(), writable = field.writable,
+                }
+                if compact_field_name == "aajitter" then AA_NATIVE_JITTER_FIELD = descriptor
+                elseif compact_field_name == "jittermode" then AA_NATIVE_JITTER_MODE_FIELD = descriptor
+                elseif compact_field_name == "pitch" then AA_NATIVE_PITCH_FIELD = descriptor
+                elseif compact_field_name == "pitchmode" and not AA_NATIVE_PITCH_FIELD then AA_NATIVE_PITCH_FIELD = descriptor
+                elseif compact_field_name == "attarget" then AA_NATIVE_AT_TARGET_FIELD = descriptor
+                elseif compact_field_name == "disableonuse" then AA_NATIVE_DISABLE_ON_USE_FIELD = descriptor
+                end
+            end
+        end
+    end
+end
+
+SB.aa_set_native_control = function(field, value)
+    if not field or field.writable == false then return false end
+    local ok, _, result = api.protect(function()
+        return settings.override(field.cat, field.name, value)
+    end)
+    return ok and result ~= false
+end
+
+SB.aa_update_native_controls = function(args)
+    SB.aa_refresh_native_controls()
+    args = args or {}
+
+    local jitter_active = args.jitter_active == true
+    if jitter_active then
+        local degree = tonumber(args.jitter_degree) or 0
+        degree = math.floor(math.max(0, math.min(180, degree)) + 0.5)
+        local mode = math.floor(tonumber(args.jitter_mode) or 1)
+        mode = math.max(1, math.min(4, mode))
+        SB.aa_set_native_control(AA_NATIVE_JITTER_FIELD, degree)
+        SB.aa_set_native_control(AA_NATIVE_JITTER_MODE_FIELD, mode)
+    else
+        SB.aa_set_native_control(AA_NATIVE_JITTER_FIELD, nil)
+        SB.aa_set_native_control(AA_NATIVE_JITTER_MODE_FIELD, nil)
+    end
+
+    if args.pitch_active == true then
+        local pitch_value = AA_PITCH_MAP[math.floor(tonumber(args.pitch) or 1)] or 0
+        if args.pitch_flick == true then
+            -- Flick only between native Down (1) and Up (2).
+            pitch_value = (pitch_value == 1) and 2 or 1
+        end
+        SB.aa_set_native_control(AA_NATIVE_PITCH_FIELD, pitch_value)
+    else
+        SB.aa_set_native_control(AA_NATIVE_PITCH_FIELD, nil)
+    end
+
+    if args.base_active == true then
+        if args.at_target_allowed == true then
+            SB.aa_set_native_control(AA_NATIVE_AT_TARGET_FIELD, args.at_target == true)
+        else
+            SB.aa_set_native_control(AA_NATIVE_AT_TARGET_FIELD, nil)
+        end
+        SB.aa_set_native_control(AA_NATIVE_DISABLE_ON_USE_FIELD, args.disable_on_use == true)
+    else
+        SB.aa_set_native_control(AA_NATIVE_AT_TARGET_FIELD, nil)
+        SB.aa_set_native_control(AA_NATIVE_DISABLE_ON_USE_FIELD, nil)
+    end
+end
+
 SB.aa_update_native_spin = function(active, speed)
     active = active == true
     local function same_field(a, b)
@@ -2001,28 +2236,34 @@ SB.aa_update_native_spin = function(active, speed)
 end
 
 SB.aa_update_defensive_state = function(active)
-    active = active == true
-    if aa_rt.defensive_aa_active and not active then
-        SB.aa_reset_native_rotation()
-    end
-    aa_rt.defensive_aa_active = active
+    aa_rt.defensive_aa_active = active == true
 end
 
 SB.aa_release = function()
+    local was_active = aa_rt.pipeline_active == true
+    local had_rotation_override = aa_rt.rotation_override_active == true
+    aa_rt.pipeline_active = false
     SB.aa_update_native_spin(false)
+    SB.aa_update_native_controls({})
     SB.aa_update_defensive_state(false)
-    settings.override("anti aim", "rotation", nil)
-    settings.override("anti aim", "pitch mode", nil)
-    settings.override("anti aim", "custom pitch", nil)
+    SB.aa_set_rotation(nil)
+    if was_active and not had_rotation_override then
+        aa_rt.rotation_override_active = not SB.aa_reset_native_rotation()
+    end
     SB.aa_release_modifiers()
 end
 
 SB.aa_neutralize_for_state = function()
+    local was_active = aa_rt.pipeline_active == true
+    local had_rotation_override = aa_rt.rotation_override_active == true
+    aa_rt.pipeline_active = false
     SB.aa_update_native_spin(false)
+    SB.aa_update_native_controls({})
     SB.aa_update_defensive_state(false)
-    settings.override("anti aim", "rotation", nil)
-    settings.override("anti aim", "pitch mode", nil)
-    settings.override("anti aim", "custom pitch", nil)
+    SB.aa_set_rotation(nil)
+    if was_active and not had_rotation_override then
+        aa_rt.rotation_override_active = not SB.aa_reset_native_rotation()
+    end
     SB.aa_release_modifiers()
 end
 SB.aa_get_state = function(me)
@@ -2332,39 +2573,26 @@ events.on("create_move", function()
     local base_profile_active = state.euphoria_enabled == true
         and (state[sk .. "_enabled"] == true or interim_stand)
     if not base_profile_active and not osaa_active and not osaa_enemy_active then
+        aa_rt.flick_yaw_next[sk] = nil
+        aa_rt.flick_pit_next[sk] = nil
         SB.aa_neutralize_for_state()
         return
     end
 
+    aa_rt.pipeline_active = true
     SB.aa_suppress_modifiers()
 
-    local cs = cmd.get()
-    local view_yaw = (cs and cs.angles and cs.angles.y) or 0
-
     local yaw_idx = osaa_yaw_active and state.osaa_yaw or state[sk .. "_yaw"]
-    local at_target_used = false
+    local native_at_target = base_profile_active and not osaa_yaw_active
+        and state[sk .. "_at_target"] == true
     local base_yaw = nil
-    if not osaa_yaw_active and base_profile_active and state[sk .. "_at_target"] and cs and cs.angles then
-        local look = math.angle_vectors(cs.angles)
-        local best_enemy, best_fov = nil, math.huge
-        for _, pl in ipairs(entity.players(true)) do
-            if pl.alive then
-                local to = math.angle_vectors(math.calc_angle(me.origin, pl.origin))
-                local fov = math.calc_fov(look, to)
-                if fov < best_fov then best_enemy, best_fov = pl, fov end
-            end
-        end
-        if best_enemy then
-            local to_enemy = math.calc_angle(me.origin, best_enemy.origin)
-            base_yaw = math.normalize_angle(to_enemy.y - view_yaw)
-            at_target_used = true
-        end
-    end
     if base_yaw == nil then
-
+        -- Keep the Euphoria Left/Right presets aligned with the requested
+        -- native Anti-Aim Rotation values. This shared mapping is used by
+        -- every movement state and by OSAA; Defensive AA remains additive.
         if     yaw_idx == 1 then base_yaw = 180
-        elseif yaw_idx == 2 then base_yaw = -90
-        elseif yaw_idx == 3 then base_yaw = 90
+        elseif yaw_idx == 2 then base_yaw = -72
+        elseif yaw_idx == 3 then base_yaw = 72
         elseif yaw_idx == 4 then base_yaw = 0
         elseif osaa_yaw_active then base_yaw = state.osaa_yaw_custom
         else                      base_yaw = state[sk .. "_yaw_custom"] end
@@ -2380,142 +2608,57 @@ events.on("create_move", function()
     spin_magnitude = math.floor(math.max(0, math.min(180, spin_magnitude)) + 0.5)
     local native_spin_speed = spin_magnitude * spin_direction
     SB.aa_update_native_spin(spin_on, native_spin_speed)
+    local jitter_degree = tonumber(state[type_prefix .. "_jitter_degree"]) or 0
+    local jitter_mode = tonumber(state[type_prefix .. "_jitter_mode"]) or 1
     local native_manual_arrows_active = SB.aa_manual_arrows_active(now)
-    local flick_enabled = base_profile_active and state[sk .. "_flick_enabled"] == true
-    local flick_axes_legacy = state[sk .. "_flick_axes"] or {false, false}
-    local flick_yaw_selected = state[sk .. "_flick_yaw_enabled"]
-    local flick_pitch_selected = state[sk .. "_flick_pitch_enabled"]
-    if flick_yaw_selected == nil then flick_yaw_selected = flick_axes_legacy[1] == true end
-    if flick_pitch_selected == nil then flick_pitch_selected = flick_axes_legacy[2] == true end
-    local flick_yaw_on = not (osaa_yaw_active or osaa_type_active)
-        and flick_enabled and flick_yaw_selected == true and not spin_on
-    local flick_pit_on = not (osaa_pitch_active or osaa_enemy_pitch_active)
-        and flick_enabled and flick_pitch_selected == true
-    local rt_key = osaa_type_active and "osaa" or sk
-
-    local off = 0
-    if jitter_on then
-        local mode = state[type_prefix .. "_jitter_mode"]
-        local deg  = state[type_prefix .. "_jitter_degree"]
-        local spd  = state[type_prefix .. "_jitter_speed"]
-        if mode == 3 then
-            if now - aa_rt.jit_last[rt_key] >= spd then
-                aa_rt.jit_last[rt_key] = now
-                aa_rt.jit_rand[rt_key] = (math.random() * 2 - 1) * deg
-            end
-            off = aa_rt.jit_rand[rt_key]
-        elseif mode == 4 then
-            if now - aa_rt.jit_last[rt_key] >= spd then
-                aa_rt.jit_last[rt_key] = now
-                aa_rt.jit_idx[rt_key] = (aa_rt.jit_idx[rt_key] + 1) % 3
-            end
-            off = ({ -deg, 0, deg })[aa_rt.jit_idx[rt_key] + 1]
-        else
-            if now - aa_rt.jit_last[rt_key] >= spd then
-                aa_rt.jit_last[rt_key] = now
-                aa_rt.jit_phase[rt_key] = not aa_rt.jit_phase[rt_key]
-            end
-            if mode == 1 then off = aa_rt.jit_phase[rt_key] and deg or -deg
-            else off = aa_rt.jit_phase[rt_key] and deg or 0 end
-        end
-    end
+    local flick_yaw_on = base_profile_active and not (osaa_yaw_active or osaa_type_active)
+        and state[sk .. "_flick_yaw_enabled"] == true and not spin_on
+    local flick_pit_on = base_profile_active and not (osaa_pitch_active or osaa_enemy_pitch_active)
+        and state[sk .. "_flick_pitch_enabled"] == true
+    local pitch_idx = osaa_pitch_active and state.osaa_pitch
+        or osaa_enemy_pitch_active and state.osaa_enemy_pitch
+        or state[sk .. "_pitch"]
+    local flick_pit = aa_random_flick_due(
+        now, sk, aa_rt.flick_pit_next, state[sk .. "_flick_pitch_delay"], flick_pit_on) and 1 or 0
+    SB.aa_update_native_controls({
+        jitter_active = jitter_on,
+        jitter_degree = jitter_degree,
+        jitter_mode = jitter_mode,
+        pitch_active = base_profile_active or osaa_pitch_active or osaa_enemy_pitch_active,
+        pitch = pitch_idx,
+        pitch_flick = flick_pit ~= 0,
+        base_active = base_profile_active,
+        at_target_allowed = not osaa_yaw_active,
+        at_target = native_at_target,
+        disable_on_use = state[sk .. "_disable_on_use"] == true,
+    })
 
     -- Random Flick (yaw)
-    local flick_yaw = 0
-    if flick_yaw_on then
-        local delay = state[sk .. "_flick_yaw_delay"] or 1.0
-        if now - (aa_rt.flick_yaw_last[sk] or 0) >= delay then
-            aa_rt.flick_yaw_last[sk] = now
-            aa_rt.flick_yaw_active[sk] = true
-        end
-        if aa_rt.flick_yaw_active[sk] then
-            flick_yaw = 180
-            aa_rt.flick_yaw_active[sk] = false
-        end
-    end
+    local flick_yaw = aa_random_flick_due(
+        now, sk, aa_rt.flick_yaw_next, state[sk .. "_flick_yaw_delay"], flick_yaw_on) and 180 or 0
 
     local enemy_yaw_offset = osaa_enemy_active and (tonumber(state.osaa_enemy_offset) or 0) or 0
 
-    local selected_yaw_active = (yaw_idx ~= nil)
-    local profile_yaw_active = base_profile_active and (selected_yaw_active or at_target_used)
+    local selected_yaw_active = (yaw_idx ~= nil) and not native_at_target
+    local profile_yaw_active = base_profile_active and selected_yaw_active
     local script_yaw_active = profile_yaw_active
         or (osaa_yaw_active and selected_yaw_active)
-        or spin_on or jitter_on or flick_yaw_on
+        or spin_on or flick_yaw_on
     local apply_yaw_override = script_yaw_active or osaa_enemy_active
-    local script_yaw_offset = script_yaw_active and (base_yaw + off + flick_yaw) or 0
+    local script_yaw_offset = script_yaw_active and (base_yaw + flick_yaw) or 0
     if native_manual_arrows_active and not spin_on then
-        settings.override("anti aim", "rotation", nil)
+        SB.aa_set_rotation(nil)
     elseif apply_yaw_override then
         -- Defensive AA is additive: with no Euphoria yaw profile active,
         -- zero leaves the native yaw direction untouched (e.g. Back), while
         -- -30 adds a further 30-degree turn to the left.
-        settings.override("anti aim", "rotation",
-            math.normalize_angle(script_yaw_offset + enemy_yaw_offset))
+        SB.aa_set_rotation(math.normalize_angle(script_yaw_offset + enemy_yaw_offset))
     else
-        settings.override("anti aim", "rotation", nil)
+        SB.aa_set_rotation(nil)
     end
 
-    -- Pitch (base + flick)
+    -- Pitch is controlled through the native Anti-aimbot angles Pitch combo.
 
-    local pitch_idx = osaa_pitch_active and state.osaa_pitch
-        or osaa_enemy_pitch_active and state.osaa_enemy_pitch
-        or state[sk .. "_pitch"]
-    local native_mode = AA_PITCH_MAP[pitch_idx] or 3
-    local pitch_custom_source = osaa_pitch_active and state.osaa_pitch_custom
-        or osaa_enemy_pitch_active and state.osaa_enemy_pitch_custom
-        or state[sk .. "_pitch_custom"]
-    local pitch_custom = math.floor((pitch_custom_source or 0) + 0.5)
-
-    local flick_pit = 0
-    if flick_pit_on then
-        local delay = state[sk .. "_flick_pitch_delay"] or 1.0
-        if now - (aa_rt.flick_pit_last[sk] or 0) >= delay then
-            aa_rt.flick_pit_last[sk] = now
-            aa_rt.flick_pit_active[sk] = true
-        end
-        if aa_rt.flick_pit_active[sk] then
-            flick_pit = 1
-            aa_rt.flick_pit_active[sk] = false
-        end
-    end
-
-    local vp = (cs and cs.angles and cs.angles.x) or 0
-    local base_pitch = nil
-    if pitch_idx == 1 then
-        base_pitch = 0
-    elseif pitch_idx == 2 then
-        base_pitch = math.floor(vp + 0.5)
-    elseif pitch_idx == 3 then
-        base_pitch = 89
-    elseif pitch_idx == 4 then
-        base_pitch = -89
-    elseif pitch_idx == 5 then
-        base_pitch = pitch_custom
-    end
-
-    if not base_profile_active and not osaa_pitch_active and not osaa_enemy_pitch_active then
-        settings.override("anti aim", "pitch mode", nil)
-        settings.override("anti aim", "custom pitch", nil)
-    elseif flick_pit ~= 0 and base_pitch ~= nil then
-
-        if base_pitch > 0 then
-            settings.override("anti aim", "pitch mode", 1)
-        else
-            settings.override("anti aim", "pitch mode", 2)
-        end
-        settings.override("anti aim", "custom pitch", nil)
-    elseif pitch_idx == 1 or pitch_idx == 2 then
-
-        settings.override("anti aim", "pitch mode", nil)
-        settings.override("anti aim", "custom pitch", nil)
-    elseif pitch_idx == 5 then
-
-        settings.override("anti aim", "pitch mode", 3)
-        settings.override("anti aim", "custom pitch", pitch_custom)
-    else
-        settings.override("anti aim", "pitch mode", native_mode)
-        settings.override("anti aim", "custom pitch", nil)
-    end
 end)
 events.on("paint", function()
     if type(renderer) ~= "table" or type(renderer.indicator) ~= "function" then return end
@@ -2525,7 +2668,7 @@ events.on("paint", function()
         api.protect(function() renderer.indicator(156, 199, 40, custom_indicator_alpha, "OSAA") end)
     end
     if state.osaa_enemy_enabled == true then
-        api.protect(function() renderer.indicator(156, 199, 40, custom_indicator_alpha, "DAA") end)
+        api.protect(function() renderer.indicator(156, 199, 40, custom_indicator_alpha, "DA") end)
     end
 end)
 
@@ -2649,8 +2792,8 @@ end
 local NATIVE_API = {}
 SB.native_api_ref = NATIVE_API
 NATIVE_API.color_labels = {
-    aw_col_through = "Through color",
-    aw_col_blocked = "Blocked color",
+    rbv_col_pen = "Through color",
+    rbv_col_blk = "Blocked color",
 }
 NATIVE_API.mode = false
 NATIVE_API.panels = {}
@@ -2849,7 +2992,7 @@ NATIVE_API.main_bind_control_list = {
     "nc_on",
     "cs_enabled",
     "tt_enabled",
-    "aw_truth",
+    "rbv_enabled",
     "menu_background_enabled"
 }
 NATIVE_API.main_bind_control_keys = {}
@@ -2939,7 +3082,7 @@ NATIVE_API.bootstrap_bind_controls = function()
         {"nc_on", "Name Changer"},
         {"cs_enabled", "Chat Spammer"},
         {"tt_enabled", "TrashTalk"},
-        {"aw_truth", "AutoWall"},
+        {"rbv_enabled", "Ragebot visual"},
         {"menu_background_enabled", "Menu Background"},
     }
     for _, item in ipairs(controls) do
@@ -3297,10 +3440,10 @@ NATIVE_API.reserve_multicombo = function(key, label, items)
 end
 
 NATIVE_API.aa_profile_suffixes = {
-    "enabled", "at_target", "yaw", "yaw_custom", "pitch", "pitch_custom",
+    "enabled", "at_target", "disable_on_use", "yaw", "yaw_custom", "pitch",
     "extra_yaw_enabled", "aa_types", "spin_dir", "spin_speed",
-    "jitter_mode", "jitter_degree", "jitter_speed", "flick_enabled",
-    "flick_axes", "flick_yaw_enabled", "flick_pitch_enabled", "flick_flags_migrated",
+    "jitter_mode", "jitter_degree", "flick_axis",
+    "flick_yaw_enabled", "flick_pitch_enabled",
     "flick_yaw_delay", "flick_pitch_delay",
     "only_space", "space_threshold", "duck",
 }
@@ -3310,14 +3453,6 @@ NATIVE_API.resolve_profile_key = function(key)
 end
 
 NATIVE_API.load_aa_profile = function(profile)
-
-    if state[profile .. "_flick_flags_migrated"] ~= true then
-        local legacy = state[profile .. "_flick_axes"] or {false, false}
-        state[profile .. "_flick_yaw_enabled"] = legacy[1] == true
-        state[profile .. "_flick_pitch_enabled"] = legacy[2] == true
-        state[profile .. "_flick_flags_migrated"] = true
-    end
-
     for _, suffix in ipairs(NATIVE_API.aa_profile_suffixes) do
         local source_key = profile .. "_" .. suffix
         local slot_key = "aa_slot_" .. suffix
@@ -3329,10 +3464,6 @@ NATIVE_API.load_aa_profile = function(profile)
         state.aa_slot_space_threshold = 0.5
         state.aa_slot_duck = false
     end
-
-    state["aa_slot_flick_yaw_enabled"] = state[profile .. "_flick_yaw_enabled"] == true
-    state["aa_slot_flick_pitch_enabled"] = state[profile .. "_flick_pitch_enabled"] == true
-    state["aa_slot_flick_flags_migrated"] = true
 
     for _, suffix in ipairs(NATIVE_API.aa_profile_suffixes) do
         local slot_key = "aa_slot_" .. suffix
@@ -3359,11 +3490,6 @@ NATIVE_API.save_aa_profile = function(profile)
             state[target_key] = NATIVE_API.copy_value(state[slot_key])
         end
     end
-    state[profile .. "_flick_axes"] = {
-        state[profile .. "_flick_yaw_enabled"] == true,
-        state[profile .. "_flick_pitch_enabled"] == true,
-    }
-    state[profile .. "_flick_flags_migrated"] = true
 end
 
 SB.json_escape = function(s)
@@ -3675,7 +3801,7 @@ local function EUPHORIA_CONFIG_OWNS_KEY(key)
         or key:sub(1, 8) == "aa_slot_" or key:find("__native_", 1, true) then return false end
     return key:sub(1, 3) == "aa_" or key:sub(1, 5) == "osaa_"
         or key == "euphoria_enabled"
-        or key:sub(1, 3) == "aw_" or key:sub(1, 8) == "latency_"
+        or key:sub(1, 4) == "rbv_" or key:sub(1, 8) == "latency_"
         or key:sub(1, 3) == "nc_" or key:sub(1, 3) == "cs_"
         or key:sub(1, 3) == "tt_" or key == "menu_background_enabled"
         or key:sub(1, 5) == "blur_" or key:sub(1, 10) == "particles_"
@@ -3786,18 +3912,7 @@ SB.config_import = function(encoded)
         apply_setting(key, value)
     end
 
-    -- Optional for backward compatibility with version 3 configs created before main binds.
     count = count + NATIVE_API.import_main_bindings(payload.binds)
-
-    for _, profile in ipairs({"aa_stand", "aa_crouch", "aa_move", "aa_air"}) do
-        if state[profile .. "_flick_flags_migrated"] ~= true then
-            local legacy = state[profile .. "_flick_axes"] or {false, false}
-            state[profile .. "_flick_yaw_enabled"] = legacy[1] == true
-            state[profile .. "_flick_pitch_enabled"] = legacy[2] == true
-            state[profile .. "_flick_flags_migrated"] = true
-        end
-    end
-
 
     for key, ctrl in pairs(NATIVE_API.ui.controls) do
         local suffix = "__native_picker"
@@ -3846,23 +3961,29 @@ SB.log = function() end
 SB.begin_import = function()
     local read_ok, read_err, encoded = api.protect(function() return SB.clipboard_get() end)
     if not read_ok or type(encoded) ~= "string" or encoded == "" then
+        SB.play_failed_sfx()
         SB.log("error", "Clipboard read failed: " .. tostring(read_err or "clipboard is empty"))
         return
     end
 
     if encoded:sub(1, #SB.config_prefix) ~= SB.config_prefix then
+        SB.play_failed_sfx()
         SB.log("error", "Wrong config type. Expected prefix: " .. SB.config_prefix)
         return
     end
     local apply_ok, apply_err, count = api.protect(function() return SB.config_import(encoded) end)
     if not apply_ok then
+        SB.play_failed_sfx()
         SB.log("error", "Import failed: " .. tostring(apply_err))
         return
     end
     if (tonumber(count) or 0) > 0 then
-        SB.play_euphoria_sfx()
+        SB.play_import_sfx()
+        SB.log("ok", "Imported " .. tostring(count or 0) .. " settings/binds from clipboard.")
+    else
+        SB.play_failed_sfx()
+        SB.log("error", "Import failed: no matching settings or binds were imported.")
     end
-    SB.log("ok", "Imported " .. tostring(count or 0) .. " settings/binds from clipboard.")
 end
 
 SB.begin_export = function()
@@ -3890,18 +4011,18 @@ NATIVE_API.reserve_aa_profile_children = function(profile)
     end
 
     reserve("slider", "yaw_custom", "Yaw angle", state[profile .. "_yaw_custom"] or 0, -180, 180)
-    reserve("slider", "pitch_custom", "Pitch angle", state[profile .. "_pitch_custom"] or 0, -89, 89)
     reserve("combo", "aa_types", "AA type", state[profile .. "_aa_types"] or 1, {"Spin", "Jitter"})
     reserve("combo", "spin_dir", "Around", state[profile .. "_spin_dir"] or 1, {"Left", "Right"})
     reserve("slider", "spin_speed", "Speed", state[profile .. "_spin_speed"] or 30, 0, 180)
     reserve("combo", "jitter_mode", "Mode", state[profile .. "_jitter_mode"] or 1,
         {"Center", "Offset", "Random", "Three Way"})
-    reserve("slider", "jitter_degree", "Degree", state[profile .. "_jitter_degree"] or 30, 1, 90)
-    reserve("slider", "jitter_speed", "Speed", state[profile .. "_jitter_speed"] or 0.1, 0.05, 1.0)
-    reserve("checkbox", "flick_yaw_enabled", "Flick Yaw", state[profile .. "_flick_yaw_enabled"] == true)
-    reserve("slider", "flick_yaw_delay", "Yaw Flick Delay", state[profile .. "_flick_yaw_delay"] or 1.0, 0.5, 10.0)
-    reserve("checkbox", "flick_pitch_enabled", "Flick Pitch", state[profile .. "_flick_pitch_enabled"] == true)
-    reserve("slider", "flick_pitch_delay", "Pitch Flick Delay", state[profile .. "_flick_pitch_delay"] or 1.0, 0.5, 10.0)
+    reserve("slider", "jitter_degree", "Degree", state[profile .. "_jitter_degree"] or 30, 0, 180)
+    reserve("checkbox", "disable_on_use", "Disable on Use", state[profile .. "_disable_on_use"] == true)
+    reserve("combo", "flick_axis", "Random Flick", state[profile .. "_flick_axis"] or 1, {"Yaw", "Pitch"})
+    reserve("checkbox", "flick_yaw_enabled", "Enabled", state[profile .. "_flick_yaw_enabled"] == true)
+    reserve("slider", "flick_yaw_delay", "Flick interval window", state[profile .. "_flick_yaw_delay"] or 1.0, 0.5, 10.0)
+    reserve("checkbox", "flick_pitch_enabled", "Enabled", state[profile .. "_flick_pitch_enabled"] == true)
+    reserve("slider", "flick_pitch_delay", "Flick interval window", state[profile .. "_flick_pitch_delay"] or 1.0, 0.5, 10.0)
 
     NATIVE_API.ui.aa_children_reserved = true
 end
@@ -4026,9 +4147,7 @@ NATIVE_API.panels.defensive_aa = function(m, x, y, cw, dt, jc)
     NATIVE_API.ensure_control("slider", "osaa_enemy_offset", "Yaw Offset", state.osaa_enemy_offset or 0,
         -89, 89, nil, true)
     NATIVE_API.ensure_control("combo", "osaa_enemy_pitch", "Pitch", state.osaa_enemy_pitch or 1,
-        {"Off", "Camera", "Up", "Down", "Custom"}, nil, nil, true)
-    NATIVE_API.ensure_control("slider", "osaa_enemy_pitch_custom", "Pitch angle", state.osaa_enemy_pitch_custom or 0,
-        -89, 89, nil, true)
+        {"Off", "Down", "Up", "Zero", "Jitter"}, nil, nil, true)
 
     if state.osaa_enemy_enabled then
         cy = cy + 2
@@ -4039,11 +4158,7 @@ NATIVE_API.panels.defensive_aa = function(m, x, y, cw, dt, jc)
                 return string.format("%+d", rounded)
             end, iw)
         cy = SB.draw_combo(m, ix, cy, "Pitch", "osaa_enemy_pitch",
-            {"Off", "Camera", "Up", "Down", "Custom"}, jc, iw)
-        if state.osaa_enemy_pitch == 5 then
-            cy = SB.draw_slider(m, ix, cy, "Pitch angle", "osaa_enemy_pitch_custom", -89, 89, dt,
-                function(v) return string.format("%d", math.floor(v + 0.5)) end, iw)
-        end
+            {"Off", "Down", "Up", "Zero", "Jitter"}, jc, iw)
     else
         render.text(ix, cy + 1, "Configure Defensive anti-aim triggered by enemy shots", {145, 145, 145, 255})
         cy = cy + 24
@@ -4129,29 +4244,29 @@ NATIVE_API.panels.latency = function(m, x, y, cw, dt, jc)
     return cy
 end
 
-NATIVE_API.panels.awall = function(m, x, y, cw, dt)
+NATIVE_API.panels.ragebot_visual = function(m, x, y, cw, dt)
     local cy = y
 
-    cy = SB.draw_checkbox(m, x, cy, "AutoWall", "aw_truth", dt)
-    if not state.aw_truth then return cy end
+    cy = SB.draw_checkbox(m, x, cy, "Ragebot visual", "rbv_enabled", dt)
+    if not state.rbv_enabled then return cy end
 
-    cy = SB.draw_checkbox(m, x, cy, "Visualize AutoWall", "aw_visual", dt)
-    if not state.aw_visual then return cy end
+    cy = SB.draw_checkbox(m, x, cy, "Enable visuals", "rbv_visual", dt)
+    if not state.rbv_visual then return cy end
 
     local ix, iw = x + 20, cw - 20
     local btn_x = x + cw - 16
     render.text(ix, cy, "Through color", {200,200,200,255})
-    SB.draw_color_button(m, btn_x, cy + 1, 16, 8, "aw_col_through")
-    picker_positions.aw_col_through = {x = btn_x, y = cy + 12}
+    SB.draw_color_button(m, btn_x, cy + 1, 16, 8, "rbv_col_pen")
+    picker_positions.rbv_col_pen = {x = btn_x, y = cy + 12}
     cy = cy + 22
     render.text(ix, cy, "Blocked color", {200,200,200,255})
-    SB.draw_color_button(m, btn_x, cy + 1, 16, 8, "aw_col_blocked")
-    picker_positions.aw_col_blocked = {x = btn_x, y = cy + 12}
+    SB.draw_color_button(m, btn_x, cy + 1, 16, 8, "rbv_col_blk")
+    picker_positions.rbv_col_blk = {x = btn_x, y = cy + 12}
     cy = cy + 22
-    cy = SB.draw_slider(m, ix, cy, "Square Size", "aw_sq_size", 4, 40, dt, nil, iw)
-    cy = SB.draw_slider(m, ix, cy, "Smoothing", "aw_smooth", 0.1, 1.0, dt,
+    cy = SB.draw_slider(m, ix, cy, "Square Size", "rbv_sq_size", 4, 40, dt, nil, iw)
+    cy = SB.draw_slider(m, ix, cy, "Smoothing", "rbv_smooth", 0.1, 1.0, dt,
         function(v) return string.format("%.2f", v) end, iw)
-    cy = SB.draw_slider(m, ix, cy, "Marker Hold", "aw_hold", 0.05, 2.0, dt,
+    cy = SB.draw_slider(m, ix, cy, "Marker Hold", "rbv_hold", 0.05, 2.0, dt,
         function(v) return string.format("%.2fs", v) end, iw)
     return cy
 end
@@ -4378,6 +4493,7 @@ NATIVE_API.panels.aa_state = function(m, x, y, cw, dt, jc, sk)
 
     cy = SB.draw_checkbox(m, x, cy, "Enabled", k("enabled"), dt)
     cy = SB.draw_checkbox(m, x, cy, "At target", k("at_target"), dt)
+    cy = SB.draw_checkbox(m, x, cy, "Disable on Use", k("disable_on_use"), dt)
     cy = SB.draw_combo(m, ix, cy, "Yaw", k("yaw"),
         {"Off", "Left", "Right", "Back", "Custom"}, jc, iw)
     reserve("slider", "yaw_custom", "Yaw angle", 0, -180, 180)
@@ -4387,12 +4503,7 @@ NATIVE_API.panels.aa_state = function(m, x, y, cw, dt, jc, sk)
     end
 
     cy = SB.draw_combo(m, ix, cy, "Pitch", k("pitch"),
-        {"Off", "Camera", "Up", "Down", "Custom"}, jc, iw)
-    reserve("slider", "pitch_custom", "Pitch angle", 0, -89, 89)
-    if state[k("pitch")] == 5 then
-        cy = SB.draw_slider(m, ix, cy, "Pitch angle", k("pitch_custom"), -89, 89, dt,
-            function(v) return string.format("%d", math.floor(v)) end, iw)
-    end
+        {"Off", "Down", "Up", "Zero", "Jitter"}, jc, iw)
 
     reserve("checkbox", "only_space", "Only Space on hold", false)
     reserve("slider", "space_threshold", "Space Threshold", 0.5, 0.05, 1.0)
@@ -4412,8 +4523,7 @@ NATIVE_API.panels.aa_state = function(m, x, y, cw, dt, jc, sk)
     reserve("combo", "spin_dir", "Around", 1, {"Left", "Right"})
     reserve("slider", "spin_speed", "Speed", 30, 0, 180)
     reserve("combo", "jitter_mode", "Mode", 1, {"Center", "Offset", "Random", "Three Way"})
-    reserve("slider", "jitter_degree", "Degree", 30, 1, 90)
-    reserve("slider", "jitter_speed", "Speed", 0.1, 0.05, 1.0)
+    reserve("slider", "jitter_degree", "Degree", 30, 0, 180)
 
     if state[k("extra_yaw_enabled")] == true then
         cy = SB.draw_combo(m, ix, cy, "AA type", k("aa_types"), {"Spin", "Jitter"}, jc, iw)
@@ -4424,38 +4534,28 @@ NATIVE_API.panels.aa_state = function(m, x, y, cw, dt, jc, sk)
         elseif aa_type == 2 then
             cy = SB.draw_combo(m, ix, cy, "Mode", k("jitter_mode"),
                 {"Center", "Offset", "Random", "Three Way"}, jc, iw)
-            cy = SB.draw_slider(m, ix, cy, "Degree", k("jitter_degree"), 1, 90, dt,
+            cy = SB.draw_slider(m, ix, cy, "Degree", k("jitter_degree"), 0, 180, dt,
                 function(v) return string.format("%d", math.floor(v)) end, iw)
-            cy = SB.draw_slider(m, ix, cy, "Speed", k("jitter_speed"), 0.05, 1.0, dt,
-                function(v) return string.format("%.2fs", v) end, iw)
         end
     end
 
     cy = cy + 6
-    cy = SB.draw_checkbox(m, x, cy, "Random Flick", k("flick_enabled"), dt)
-    reserve("checkbox", "flick_yaw_enabled", "Flick Yaw", false)
-    reserve("slider", "flick_yaw_delay", "Yaw Flick Delay", 1.0, 0.5, 10.0)
-    reserve("checkbox", "flick_pitch_enabled", "Flick Pitch", false)
-    reserve("slider", "flick_pitch_delay", "Pitch Flick Delay", 1.0, 0.5, 10.0)
+    reserve("combo", "flick_axis", "Random Flick", 1, {"Yaw", "Pitch"})
+    reserve("checkbox", "flick_yaw_enabled", "Enabled", false)
+    reserve("slider", "flick_yaw_delay", "Flick interval window", 1.0, 0.5, 10.0)
+    reserve("checkbox", "flick_pitch_enabled", "Enabled", false)
+    reserve("slider", "flick_pitch_delay", "Flick interval window", 1.0, 0.5, 10.0)
 
-    if state[k("flick_enabled")] == true then
-        cy = SB.draw_checkbox(m, ix, cy, "Flick Yaw", k("flick_yaw_enabled"), dt)
-        if state[k("flick_yaw_enabled")] == true then
-            cy = SB.draw_slider(m, ix, cy, "Yaw Flick Delay", k("flick_yaw_delay"), 0.5, 10.0, dt,
-                function(v) return string.format("%.2fs", v) end, iw)
-        end
-        cy = SB.draw_checkbox(m, ix, cy, "Flick Pitch", k("flick_pitch_enabled"), dt)
-        if state[k("flick_pitch_enabled")] == true then
-            cy = SB.draw_slider(m, ix, cy, "Pitch Flick Delay", k("flick_pitch_delay"), 0.5, 10.0, dt,
-                function(v) return string.format("%.2fs", v) end, iw)
-        end
+    cy = SB.draw_combo(m, ix, cy, "Random Flick", k("flick_axis"), {"Yaw", "Pitch"}, jc, iw)
+    local flick_axis = math.floor(tonumber(state[k("flick_axis")]) or 1)
+    flick_axis = math.max(1, math.min(2, flick_axis))
+    local flick_enabled_key = flick_axis == 1 and k("flick_yaw_enabled") or k("flick_pitch_enabled")
+    local flick_window_key = flick_axis == 1 and k("flick_yaw_delay") or k("flick_pitch_delay")
+    cy = SB.draw_checkbox(m, ix, cy, "Enabled", flick_enabled_key, dt)
+    if state[flick_enabled_key] == true then
+        cy = SB.draw_slider(m, ix, cy, "Flick interval window", flick_window_key, 0.5, 10.0, dt,
+            function(v) return string.format("%.2fs", v) end, iw)
     end
-
-    state[k("flick_axes")] = {
-        state[k("flick_yaw_enabled")] == true,
-        state[k("flick_pitch_enabled")] == true,
-    }
-    state[k("flick_flags_migrated")] = true
     return cy
 end
 
@@ -4662,11 +4762,7 @@ NATIVE_API.panels.on_shot_aa = function(m, x, y, cw, dt, jc)
         elseif selected == 2 then
             cy = SB.draw_checkbox(m, ix, cy, "Enabled", "osaa_pitch_enabled", dt)
             cy = SB.draw_combo(m, ix, cy, "Pitch Direction", "osaa_pitch",
-                {"Off", "Camera", "Up", "Down", "Custom"}, false, iw)
-            if state.osaa_pitch == 5 then
-                cy = SB.draw_slider(m, ix, cy, "Pitch angle", "osaa_pitch_custom", -89, 89, dt,
-                    function(v) return string.format("%d", math.floor(v + 0.5)) end, iw)
-            end
+                {"Off", "Down", "Up", "Zero", "Jitter"}, false, iw)
         else
             cy = SB.draw_checkbox(m, ix, cy, "Enabled", "osaa_type_enabled", dt)
             cy = SB.draw_combo(m, ix, cy, "AA-Type", "osaa_type", {"Spin", "Jitter"}, false, iw)
@@ -4676,10 +4772,8 @@ NATIVE_API.panels.on_shot_aa = function(m, x, y, cw, dt, jc)
             else
                 cy = SB.draw_combo(m, ix, cy, "Mode", "osaa_jitter_mode",
                     {"Center", "Offset", "Random", "Three Way"}, false, iw)
-                cy = SB.draw_slider(m, ix, cy, "Degree", "osaa_jitter_degree", 1, 90, dt,
+                cy = SB.draw_slider(m, ix, cy, "Degree", "osaa_jitter_degree", 0, 180, dt,
                     function(v) return string.format("%d", math.floor(v + 0.5)) end, iw)
-                cy = SB.draw_slider(m, ix, cy, "Speed", "osaa_jitter_speed", 0.05, 1.0, dt,
-                    function(v) return string.format("%.2fs", v) end, iw)
             end
         end
     else
@@ -4852,7 +4946,7 @@ end
 
 NATIVE_API.hub_feature_labels = {
     "Home", "Anti-Aim Builder", "On-shot-anti-aim", "Defensive anti-aim",
-    "Latency", "NameChanger", "TrashTalk", "AutoWall", "Menu Background"
+    "Latency", "NameChanger", "TrashTalk", "Ragebot visual", "Menu Background"
 }
 
 NATIVE_API.hub_resolve_group = function()
@@ -4927,7 +5021,7 @@ NATIVE_API.hub_features = {
     function(m,x,y,w,dt) NATIVE_API.panels.latency(m,x,y,w,dt,false) end,
     function(m,x,y,w,dt) NATIVE_API.panels.namechanger(m,x,y,w,dt,false) end,
     function(m,x,y,w,dt) NATIVE_API.panels.messages(m,x,y,w,dt,false) end,
-    function(m,x,y,w,dt) NATIVE_API.panels.awall(m,x,y,w,dt,false) end,
+    function(m,x,y,w,dt) NATIVE_API.panels.ragebot_visual(m,x,y,w,dt,false) end,
     function(m,x,y,w,dt) NATIVE_API.panels.blur(m,x,y,w,dt,false) end,
 }
 

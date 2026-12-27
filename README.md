@@ -5,7 +5,7 @@
 - `euphoria.lua` — main script.
 - `euphoria_dlc.lua` — additional visual and utility modules.
 
-**Build date:** `24.12.2026`
+**Build date:** `27.12.2026`
 
 The scripts use controls provided by the native Skeet UI. The former custom GUI and its custom GUI API are no longer part of the project.
 
@@ -28,8 +28,10 @@ The scripts use controls provided by the native Skeet UI. The former custom GUI 
 - Windows x64.
 - Skeet by RazeClub with a compatible Lua loader and the public Skeet Lua API used by the scripts.
 - `namechanger.dll` for the NameChanger module. The DLL must be compatible with the 64-bit client and have its required Visual C++ runtime available.
+- `latency.dll` for the Latency module. The DLL must be compatible with the 64-bit client and have its required Visual C++ runtime available.
+- `penetration.dll` for the Crosshair module. The DLL must be compatible with the 64-bit client and have its required Visual C++ runtime available.
 
-The scripts can be loaded without `namechanger.dll` and `latency.dll`, but NameChanger will not work until the DLL is found and initialized.
+The scripts can be loaded without `namechanger.dll`, `latency.dll` and `penetration.dll`, but NameChanger will not work until the DLL is found and initialized.
 
 ## Installation
 
@@ -49,9 +51,11 @@ Expected directory layout:
 ├── native\
 │   ├── latency.dll
 │   ├── namechanger.dll
-│   └── penetration.dll
+│   ├── penetration.dll
+│   └── virustotal.txt
 └── sounds\
-    └── euphoria_sfx.mp3
+    ├── euphoria_import_sfx.mp3
+    └── euphoria_failed_sfx.mp3
 ```
 
 If your loader uses a custom Lua directory, use that directory instead of the standard path above.
@@ -62,17 +66,17 @@ If your loader uses a custom Lua directory, use that directory instead of the st
 
 ### `euphoria.lua` — Main script
 
-| Module | Description |
-|---|---|
-| **Home** | Import and export the script configuration through the clipboard. |
-| **Anti-Aim Builder** | Per-state Anti-Aim setup for **Stand**, **Crouch**, **Move**, and **Air**. Includes Yaw/Pitch presets or custom values, additional Jitter/Spin settings, and randomized Yaw/Pitch flicks. |
-| **On-shot Anti-Aim** | Changes Anti-Aim on the tick of your own shot. |
-| **Defensive Anti-Aim** | Changes Anti-Aim when an opponent fires at your model. This is separate from On-shot Anti-Aim. |
-| **Latency** | Changing the packet transmission delay to the server (Ping Spike), or visually changing the ping in the Scoreboard/TAB (Local) |
-| **NameChanger** | Custom nickname mode and nickname stealing, together with Clantag presets and animation settings. |
-| **TrashTalk** | Chat messages on kill/death with language, phrase selection, team-chat-only, and interval options. |
-| **AutoWall** | Truth awall information with a visual square marker indicating penetrated or blocked targets. |
-| **Menu Background** | Blur and particle effects displayed while the native Skeet UI is open. |
+| Module                 | Description                                                                                                                                                                               |
+|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Home**               | Import and export the script configuration through the clipboard.                                                                                                                         |
+| **Anti-Aim Builder**   | Per-state Anti-Aim setup for **Stand**, **Crouch**, **Move**, and **Air**. Includes Yaw/Pitch presets or custom values, additional Jitter/Spin settings, and randomized Yaw/Pitch flicks. |
+| **On-shot Anti-Aim**   | Changes Anti-Aim on the tick of your own shot.                                                                                                                                            |
+| **Defensive Anti-Aim** | Changes Anti-Aim when an opponent fires at your model. This is separate from On-shot Anti-Aim.                                                                                            |
+| **Latency**            | Changing the packet transmission delay to the server (Ping Spike), or visually changing the ping in the Scoreboard/TAB (Local)                                                            |
+| **NameChanger**        | Custom nickname mode and nickname stealing, together with Clantag presets and animation settings.                                                                                         |
+| **TrashTalk**          | Chat messages on kill/death with language, phrase selection, team-chat-only, and interval options.                                                                                        |
+| **Ragebot visual**     | Ragebot work visual information with a visual square marker indicating selected hitbox.                                                                                                   |
+| **Menu Background**    | Blur and particle effects displayed while the native Skeet UI is open.                                                                                                                    |
 
 
 
@@ -188,7 +192,8 @@ build/
 │   │   ├── penetration.dll
 │   │   └── virustotal.txt
 │   └── sounds\
-│       └── euphoria_sfx.mp3
+│       ├── euphoria_import_sfx.mp3
+│       └── euphoria_failed_sfx.mp3
 ├── LICENSE
 ├── README.md
 └── README_RU.md
